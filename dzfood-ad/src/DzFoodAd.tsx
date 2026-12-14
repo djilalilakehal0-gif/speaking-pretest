@@ -77,22 +77,40 @@ const Footage: React.FC<{src: string; start: number; dur: number; push?: number}
   );
 };
 
-/* ─── Tasting shot: portrait clip filling the 16:9 frame ─────── */
-const BITE_Y = '30%'; // vertical framing of the portrait clip: keeps face and burger in shot
+/* ─── Tasting shot: whole portrait frame (person, can, table) at full height,
+       sides filled with a blurred copy of the same clip ───────────────────── */
 const BiteFull: React.FC<{dur: number; muted?: boolean}> = ({dur, muted = false}) => {
   const f = useCurrentFrame();
-  const s = interpolate(f, [0, dur], [1.0, 1.03], clamp);
+  const s = interpolate(f, [0, dur], [1.0, 1.025], clamp);
   return (
     <AbsoluteFill style={{overflow: 'hidden', background: C.obsidian}}>
       <OffthreadVideo
         src={staticFile('bite.mp4')}
-        muted={muted}
+        muted
         style={{
-          width: '100%', height: '100%', objectFit: 'cover', objectPosition: `50% ${BITE_Y}`,
-          transform: `scale(${s})`, transformOrigin: `50% 40%`,
-          filter: 'contrast(1.06) saturate(1.05)',
+          position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 40%',
+          filter: 'blur(42px) brightness(0.5) saturate(0.9)', transform: 'scale(1.2)',
         }}
       />
+      <AbsoluteFill
+        style={{background: `radial-gradient(ellipse 60% 90% at 50% 50%, transparent 40%, ${C.obsidian}cc 100%)`}}
+      />
+      <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center'}}>
+        <div
+          style={{
+            height: 1080, width: 1080 * (1080 / 1920), overflow: 'hidden', transform: `scale(${s})`,
+            boxShadow: '0 0 120px 40px rgba(5,3,4,0.55)',
+            WebkitMaskImage: 'linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%)',
+            maskImage: 'linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%)',
+          }}
+        >
+          <OffthreadVideo
+            src={staticFile('bite.mp4')}
+            muted={muted}
+            style={{width: '100%', height: '100%', objectFit: 'cover', filter: 'contrast(1.06) saturate(1.05)'}}
+          />
+        </div>
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
