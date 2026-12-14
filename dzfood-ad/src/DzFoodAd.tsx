@@ -46,8 +46,10 @@ const SHOTS: Shot[] = [
   {from: 1110, dur: 498, src: 'bite', start: 0.0, ar: 'القضمة الأولى\nلا تُنسى', fr: 'La première bouchée'},
   {from: 1608, dur: 210, src: 'burger', start: 25.0, ar: 'بتوقيع الشيف', fr: 'Signé par le chef'},
 ];
-const END = {from: 1818, dur: 342, start: 30.3};
-export const TOTAL = END.from + END.dur; // 2160 = 36s
+const END = {from: 1818, dur: 420, start: 29.6};
+const PHONE = '01 30 04 22 31';
+const ADDRESS = ['32 Avenue de la République', 'Centre Commercial des Bougimôts, 78130 Les Mureaux'];
+export const TOTAL = END.from + END.dur; // 2238 ≈ 37.3s
 const CUTS = [INTRO, ...SHOTS.map((s) => s.from + s.dur)];
 
 const ease = Easing.bezier(0.22, 1, 0.36, 1);
@@ -265,6 +267,8 @@ const EndCard: React.FC = () => {
   const sweep = interpolate(f, [160, 225], [-20, 120], clamp);
   const cta = interpolate(f, [170, 210], [0, 1], {...clamp, easing: ease});
   const rule = interpolate(f, [185, 235], [0, 1], {...clamp, easing: ease});
+  const info = interpolate(f, [205, 245], [0, 1], {...clamp, easing: ease});
+  const addr = interpolate(f, [225, 265], [0, 1], {...clamp, easing: ease});
   const fade = interpolate(f, [END.dur - 30, END.dur], [1, 0], clamp);
   return (
     <AbsoluteFill style={{opacity: fade}}>
@@ -275,15 +279,15 @@ const EndCard: React.FC = () => {
         style={{opacity: veil, background: `radial-gradient(ellipse 60% 65% at 50% 45%, ${C.burgundy}88 0%, ${C.obsidian}ee 85%)`}}
       />
       <Embers count={40} seed="end" intensity={veil * 0.8} />
-      <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center'}}>
-        <div style={{marginTop: -120}}>
-          <Logo width={900} sweep={sweep} opacity={logoIn} scale={0.94 + logoIn * 0.06} blur={(1 - logoIn) * 14} />
+      <AbsoluteFill style={{alignItems: 'center'}}>
+        <div style={{position: 'absolute', top: 40}}>
+          <Logo width={780} sweep={sweep} opacity={logoIn} scale={0.94 + logoIn * 0.06} blur={(1 - logoIn) * 14} />
         </div>
-        <div style={{position: 'absolute', top: 760, display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
+        <div style={{position: 'absolute', top: 560, display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
           <div
             dir="rtl"
             style={{
-              fontFamily: AR, fontWeight: 700, fontSize: 84, lineHeight: 1.1, opacity: cta,
+              fontFamily: AR, fontWeight: 700, fontSize: 80, lineHeight: 1.1, opacity: cta,
               transform: `translateY(${(1 - cta) * 16}px)`,
               backgroundImage: `linear-gradient(175deg, #FFF4D6 0%, ${C.champagne} 35%, ${C.gold} 70%, #8A6420 100%)`,
               WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent',
@@ -291,13 +295,34 @@ const EndCard: React.FC = () => {
           >
             اطلب الآن
           </div>
-          <div style={{display: 'flex', alignItems: 'center', gap: 18, margin: '20px 0 14px'}}>
-            <div style={{width: 140 * rule, height: 1.5, background: `linear-gradient(90deg, transparent, ${C.gold})`}} />
-            <div style={{width: 7, height: 7, transform: `rotate(45deg) scale(${rule})`, background: C.gold}} />
-            <div style={{width: 140 * rule, height: 1.5, background: `linear-gradient(270deg, transparent, ${C.gold})`}} />
-          </div>
-          <div style={{fontFamily: FR, fontStyle: 'italic', fontSize: 38, color: C.champagne, opacity: cta * 0.9}}>
+          <div style={{fontFamily: FR, fontStyle: 'italic', fontSize: 34, color: C.champagne, opacity: cta * 0.9, marginTop: 6}}>
             Commandez maintenant
+          </div>
+          <div style={{display: 'flex', alignItems: 'center', gap: 18, margin: '30px 0 26px'}}>
+            <div style={{width: 160 * rule, height: 1.5, background: `linear-gradient(90deg, transparent, ${C.gold})`}} />
+            <div style={{width: 7, height: 7, transform: `rotate(45deg) scale(${rule})`, background: C.gold}} />
+            <div style={{width: 160 * rule, height: 1.5, background: `linear-gradient(270deg, transparent, ${C.gold})`}} />
+          </div>
+          <div
+            style={{
+              fontFamily: FR, fontWeight: 700, fontSize: 64, letterSpacing: 4, lineHeight: 1,
+              fontVariantNumeric: 'lining-nums',
+              backgroundImage: `linear-gradient(175deg, #FFF4D6 0%, ${C.champagne} 40%, ${C.gold} 100%)`,
+              WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent',
+              opacity: info, transform: `translateY(${(1 - info) * 14}px)`,
+            }}
+          >
+            {PHONE}
+          </div>
+          <div
+            style={{
+              fontFamily: FR, fontWeight: 500, fontSize: 28, lineHeight: 1.5, color: C.champagne, textAlign: 'center',
+              marginTop: 22, opacity: addr * 0.92, transform: `translateY(${(1 - addr) * 12}px)`,
+            }}
+          >
+            {ADDRESS[0]}
+            <br />
+            {ADDRESS[1]}
           </div>
         </div>
       </AbsoluteFill>
