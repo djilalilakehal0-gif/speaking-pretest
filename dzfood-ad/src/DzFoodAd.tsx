@@ -23,12 +23,9 @@ const C = {
   champagne: '#F1DDAA',
   ember: '#FF9A3C',
 };
-const AR = 'Messiri';
 const FR = 'Bodoni';
 
 const fontsReady = Promise.all([
-  loadFont({family: AR, url: staticFile('fonts/el-messiri-arabic-500-normal.woff2'), weight: '500'}),
-  loadFont({family: AR, url: staticFile('fonts/el-messiri-arabic-700-normal.woff2'), weight: '700'}),
   loadFont({family: FR, url: staticFile('fonts/bodoni-moda-latin-400-italic.woff2'), weight: '400', style: 'italic'}),
   loadFont({family: FR, url: staticFile('fonts/bodoni-moda-latin-500-italic.woff2'), weight: '500', style: 'italic'}),
   loadFont({family: FR, url: staticFile('fonts/bodoni-moda-latin-500-normal.woff2'), weight: '500'}),
@@ -37,14 +34,14 @@ const fontsReady = Promise.all([
 void fontsReady;
 
 /* ─── Timeline (frames @ 60fps) ─────────────────────────────── */
-type Shot = {from: number; dur: number; src: 'burger' | 'bite'; start: number; ar: string; fr: string};
+type Shot = {from: number; dur: number; src: 'burger' | 'bite'; start: number; title: string; sub: string};
 const INTRO = 210;
 const SHOTS: Shot[] = [
-  {from: 210, dur: 330, src: 'burger', start: 0.0, ar: 'كل طبقة… لها حكاية', fr: 'Chaque couche raconte une histoire'},
-  {from: 540, dur: 330, src: 'burger', start: 11.0, ar: 'على لهب حقيقي', fr: 'Grillé à la flamme'},
-  {from: 870, dur: 240, src: 'burger', start: 20.0, ar: 'جبن يذوب ببطء', fr: 'Le fondant, sans compromis'},
-  {from: 1110, dur: 498, src: 'bite', start: 0.0, ar: 'القضمة الأولى\nلا تُنسى', fr: 'La première bouchée'},
-  {from: 1608, dur: 210, src: 'burger', start: 25.0, ar: 'بتوقيع الشيف', fr: 'Signé par le chef'},
+  {from: 210, dur: 330, src: 'burger', start: 0.0, title: 'Couche après couche', sub: 'Chaque détail compte'},
+  {from: 540, dur: 330, src: 'burger', start: 11.0, title: 'Grillé à la flamme', sub: 'Le goût du vrai feu'},
+  {from: 870, dur: 240, src: 'burger', start: 20.0, title: 'Fondant', sub: 'Le fromage, sans compromis'},
+  {from: 1110, dur: 498, src: 'bite', start: 0.0, title: 'La première\nbouchée', sub: 'Celle qu’on n’oublie pas'},
+  {from: 1608, dur: 210, src: 'burger', start: 25.0, title: 'Signé\npar le chef', sub: 'Des recettes de caractère'},
 ];
 const END = {from: 1818, dur: 420, start: 29.6};
 const PHONE = '01 30 04 22 31';
@@ -118,45 +115,51 @@ const BitePanel: React.FC<{dur: number}> = ({dur}) => {
   );
 };
 
-/* ─── Signature headline: RTL gold wipe + self-drawing rule ───── */
-const Headline: React.FC<{ar: string; fr: string; dur: number; big?: boolean; right?: number; bottom?: number}> = ({
-  ar, fr, dur, big = false, right = 130, bottom = 130,
+/* ─── Signature headline: gold wipe + self-drawing rule ──────── */
+const Headline: React.FC<{title: string; sub: string; dur: number; big?: boolean; left?: number; bottom?: number}> = ({
+  title, sub, dur, big = false, left = 130, bottom = 130,
 }) => {
   const f = useCurrentFrame();
   const d = 24;
   const wipe = interpolate(f, [d, d + 42], [0, 100], {...clamp, easing: ease});
   const rule = interpolate(f, [d + 18, d + 60], [0, 1], {...clamp, easing: ease});
-  const frIn = interpolate(f, [d + 36, d + 66], [0, 1], {...clamp, easing: ease});
+  const subIn = interpolate(f, [d + 36, d + 66], [0, 1], {...clamp, easing: ease});
   const out = interpolate(f, [dur - 26, dur - 4], [1, 0], clamp);
-  const drift = interpolate(f, [0, dur], [0, -14], clamp);
-  const size = big ? 128 : 104;
+  const drift = interpolate(f, [0, dur], [0, 14], clamp);
+  const size = big ? 124 : 112;
   return (
-    <div style={{position: 'absolute', right, bottom, textAlign: 'right', opacity: out, transform: `translateX(${drift}px)`}}>
+    <div style={{position: 'absolute', left, bottom, textAlign: 'left', opacity: out, transform: `translateX(${drift}px)`}}>
       <div
-        dir="rtl"
         style={{
-          fontFamily: AR, fontWeight: 700, fontSize: size, lineHeight: 1.18, whiteSpace: 'pre-line',
+          position: 'absolute', left: -140, right: -160, top: -90, bottom: -70, zIndex: -1,
+          background: 'radial-gradient(ellipse 50% 50% at 45% 50%, rgba(5,3,4,0.62) 0%, rgba(5,3,4,0.35) 50%, transparent 75%)',
+          filter: 'blur(18px)', opacity: Math.max(wipe / 100, subIn),
+        }}
+      />
+      <div
+        style={{
+          fontFamily: FR, fontWeight: 700, fontSize: size, lineHeight: 1.02, letterSpacing: -1, whiteSpace: 'pre-line',
           backgroundImage: `linear-gradient(175deg, #FFF4D6 0%, ${C.champagne} 30%, ${C.gold} 62%, #8A6420 100%)`,
           WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent',
           filter: 'drop-shadow(0 6px 28px rgba(0,0,0,0.65))',
-          clipPath: `inset(-20% 0 -20% ${100 - wipe}%)`,
-          paddingBottom: 8,
+          clipPath: `inset(-20% ${100 - wipe}% -20% 0)`,
+          paddingBottom: 10,
         }}
       >
-        {ar}
+        {title}
       </div>
-      <div style={{display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 22, marginTop: 18}}>
-        <div style={{width: 120 * rule, height: 1.5, background: `linear-gradient(90deg, transparent, ${C.gold})`}} />
+      <div style={{display: 'flex', alignItems: 'center', gap: 22, marginTop: 20}}>
         <div style={{width: 7, height: 7, transform: `rotate(45deg) scale(${rule})`, background: C.gold}} />
+        <div style={{width: 120 * rule, height: 1.5, background: `linear-gradient(270deg, transparent, ${C.gold})`}} />
       </div>
       <div
         style={{
-          fontFamily: FR, fontStyle: 'italic', fontWeight: 400, fontSize: 40, color: C.champagne,
-          letterSpacing: 0.5, marginTop: 16, opacity: frIn * 0.92, transform: `translateY(${(1 - frIn) * 12}px)`,
+          fontFamily: FR, fontStyle: 'italic', fontWeight: 400, fontSize: 42, color: C.champagne,
+          letterSpacing: 0.5, marginTop: 16, opacity: subIn * 0.92, transform: `translateY(${(1 - subIn) * 12}px)`,
           textShadow: '0 2px 18px rgba(0,0,0,0.8)',
         }}
       >
-        {fr}
+        {sub}
       </div>
     </div>
   );
@@ -285,17 +288,13 @@ const EndCard: React.FC = () => {
         </div>
         <div style={{position: 'absolute', top: 560, display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
           <div
-            dir="rtl"
             style={{
-              fontFamily: AR, fontWeight: 700, fontSize: 80, lineHeight: 1.1, opacity: cta,
+              fontFamily: FR, fontWeight: 700, fontSize: 76, lineHeight: 1.1, letterSpacing: -0.5, opacity: cta,
               transform: `translateY(${(1 - cta) * 16}px)`,
               backgroundImage: `linear-gradient(175deg, #FFF4D6 0%, ${C.champagne} 35%, ${C.gold} 70%, #8A6420 100%)`,
-              WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent',
+              WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', paddingBottom: 6,
             }}
           >
-            اطلب الآن
-          </div>
-          <div style={{fontFamily: FR, fontStyle: 'italic', fontSize: 34, color: C.champagne, opacity: cta * 0.9, marginTop: 6}}>
             Commandez maintenant
           </div>
           <div style={{display: 'flex', alignItems: 'center', gap: 18, margin: '30px 0 26px'}}>
@@ -362,7 +361,7 @@ const Finish: React.FC = () => {
 const Scrim: React.FC = () => (
   <AbsoluteFill
     style={{
-      background: `linear-gradient(0deg, ${C.obsidian}e6 0%, ${C.wine}66 30%, transparent 55%), linear-gradient(270deg, rgba(5,3,4,0.55) 0%, transparent 45%)`,
+      background: `linear-gradient(0deg, ${C.obsidian}e6 0%, ${C.wine}66 30%, transparent 55%), linear-gradient(90deg, rgba(5,3,4,0.55) 0%, transparent 45%)`,
     }}
   />
 );
@@ -393,13 +392,13 @@ export const DzFoodAd: React.FC = () => (
         {s.src === 'bite' ? (
           <>
             <BitePanel dur={s.dur} />
-            <Headline ar={s.ar} fr={s.fr} dur={s.dur} big right={150} bottom={330} />
+            <Headline title={s.title} sub={s.sub} dur={s.dur} big left={880} bottom={330} />
           </>
         ) : (
           <>
             <Footage src="burger.mp4" start={s.start} dur={s.dur} />
             <Scrim />
-            <Headline ar={s.ar} fr={s.fr} dur={s.dur} />
+            <Headline title={s.title} sub={s.sub} dur={s.dur} />
           </>
         )}
       </Sequence>
