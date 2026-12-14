@@ -77,43 +77,22 @@ const Footage: React.FC<{src: string; start: number; dur: number; push?: number}
   );
 };
 
-/* ─── Vertical clip in a framed panel over its own blur ───────── */
-const BitePanel: React.FC<{dur: number; muted?: boolean}> = ({dur, muted = false}) => {
+/* ─── Tasting shot: portrait clip filling the 16:9 frame ─────── */
+const BITE_Y = '30%'; // vertical framing of the portrait clip: keeps face and burger in shot
+const BiteFull: React.FC<{dur: number; muted?: boolean}> = ({dur, muted = false}) => {
   const f = useCurrentFrame();
-  const inP = interpolate(f, [0, 40], [0, 1], {...clamp, easing: ease});
-  const s = interpolate(f, [0, dur], [1, 1.04], clamp);
-  const W = 529, H = 940, X = 230, Y = 70;
+  const s = interpolate(f, [0, dur], [1.0, 1.03], clamp);
   return (
-    <AbsoluteFill style={{background: C.obsidian}}>
+    <AbsoluteFill style={{overflow: 'hidden', background: C.obsidian}}>
       <OffthreadVideo
         src={staticFile('bite.mp4')}
-        muted
+        muted={muted}
         style={{
-          position: 'absolute', width: '100%', height: '100%', objectFit: 'cover',
-          filter: 'blur(48px) brightness(0.42) saturate(0.85)', transform: 'scale(1.25)',
+          width: '100%', height: '100%', objectFit: 'cover', objectPosition: `50% ${BITE_Y}`,
+          transform: `scale(${s})`, transformOrigin: `50% 40%`,
+          filter: 'contrast(1.06) saturate(1.05)',
         }}
       />
-      <AbsoluteFill style={{background: `linear-gradient(90deg, transparent 30%, ${C.wine}cc 100%)`}} />
-      <div
-        style={{
-          position: 'absolute', left: X, top: Y, width: W, height: H, overflow: 'hidden',
-          opacity: inP, transform: `translateY(${(1 - inP) * 40}px)`,
-          boxShadow: `0 40px 120px rgba(0,0,0,0.7), 0 0 0 1px ${C.gold}`,
-        }}
-      >
-        <OffthreadVideo
-          src={staticFile('bite.mp4')}
-          muted={muted}
-          style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${s})`, filter: 'contrast(1.06) saturate(1.05)'}}
-        />
-      </div>
-      {/* gold corner ticks */}
-      {[[X - 18, Y - 18, 0], [X + W + 18, Y - 18, 90], [X + W + 18, Y + H + 18, 180], [X - 18, Y + H + 18, 270]].map(([x, y, r], i) => (
-        <div key={i} style={{position: 'absolute', left: x, top: y, width: 34, height: 34, transform: `translate(-50%,-50%) rotate(${r}deg)`, opacity: inP}}>
-          <div style={{position: 'absolute', left: 17, top: 17, width: 17 * inP, height: 1.5, background: C.gold}} />
-          <div style={{position: 'absolute', left: 17, top: 17, width: 1.5, height: 17 * inP, background: C.gold}} />
-        </div>
-      ))}
     </AbsoluteFill>
   );
 };
@@ -280,7 +259,7 @@ const EndCard: React.FC = () => {
     <AbsoluteFill style={{opacity: fade}}>
       <AbsoluteFill style={{filter: `blur(${veil * 16}px) brightness(${1 - veil * 0.6})`}}>
         <Freeze frame={497}>
-          <BitePanel dur={498} muted />
+          <BiteFull dur={498} muted />
         </Freeze>
       </AbsoluteFill>
       <AbsoluteFill
@@ -396,8 +375,7 @@ export const DzFoodAd: React.FC = () => (
       <Sequence key={i} from={s.from} durationInFrames={s.dur}>
         {s.src === 'bite' ? (
           <>
-            <BitePanel dur={s.dur} />
-            <Headline title={s.title} sub={s.sub} dur={s.dur} big left={880} bottom={330} />
+            <BiteFull dur={s.dur} />
           </>
         ) : (
           <>
