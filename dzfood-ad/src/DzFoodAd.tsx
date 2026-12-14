@@ -3,6 +3,7 @@ import {
   AbsoluteFill,
   Audio,
   Easing,
+  Freeze,
   Img,
   interpolate,
   OffthreadVideo,
@@ -35,18 +36,20 @@ void fontsReady;
 
 /* ─── Timeline (frames @ 60fps) ─────────────────────────────── */
 type Shot = {from: number; dur: number; src: 'burger' | 'bite'; start: number; title: string; sub: string};
-const INTRO = 210;
+const INTRO = 180;
+// Burger preparation plays in full first, then the tasting, then the end card.
 const SHOTS: Shot[] = [
-  {from: 210, dur: 330, src: 'burger', start: 0.0, title: 'Couche après couche', sub: 'Chaque détail compte'},
-  {from: 540, dur: 330, src: 'burger', start: 11.0, title: 'Grillé à la flamme', sub: 'Le goût du vrai feu'},
-  {from: 870, dur: 240, src: 'burger', start: 20.0, title: 'Fondant', sub: 'Le fromage, sans compromis'},
-  {from: 1110, dur: 498, src: 'bite', start: 0.0, title: 'La première\nbouchée', sub: 'Celle qu’on n’oublie pas'},
-  {from: 1608, dur: 210, src: 'burger', start: 25.0, title: 'Signé\npar le chef', sub: 'Des recettes de caractère'},
+  {from: 180, dur: 300, src: 'burger', start: 0.0, title: 'Couche après couche', sub: 'Chaque détail compte'},
+  {from: 480, dur: 270, src: 'burger', start: 11.2, title: 'Grillé à la flamme', sub: 'Le goût du vrai feu'},
+  {from: 750, dur: 210, src: 'burger', start: 20.2, title: 'Fondant', sub: 'Le fromage, sans compromis'},
+  {from: 960, dur: 210, src: 'burger', start: 25.0, title: 'Signé\npar le chef', sub: 'Des recettes de caractère'},
+  {from: 1170, dur: 240, src: 'burger', start: 29.8, title: 'Prêt\nà déguster', sub: 'Le moment est venu'},
+  {from: 1410, dur: 498, src: 'bite', start: 0.0, title: 'La première\nbouchée', sub: 'Celle qu’on n’oublie pas'},
 ];
-const END = {from: 1818, dur: 420, start: 29.6};
+const END = {from: 1908, dur: 292};
 const PHONE = '01 30 04 22 31';
 const ADDRESS = ['32 Avenue de la République', 'Centre Commercial des Bougimôts, 78130 Les Mureaux'];
-export const TOTAL = END.from + END.dur; // 2238 ≈ 37.3s
+export const TOTAL = END.from + END.dur; // 2200 ≈ 36.7s
 const CUTS = [INTRO, ...SHOTS.map((s) => s.from + s.dur)];
 
 const ease = Easing.bezier(0.22, 1, 0.36, 1);
@@ -75,7 +78,7 @@ const Footage: React.FC<{src: string; start: number; dur: number; push?: number}
 };
 
 /* ─── Vertical clip in a framed panel over its own blur ───────── */
-const BitePanel: React.FC<{dur: number}> = ({dur}) => {
+const BitePanel: React.FC<{dur: number; muted?: boolean}> = ({dur, muted = false}) => {
   const f = useCurrentFrame();
   const inP = interpolate(f, [0, 40], [0, 1], {...clamp, easing: ease});
   const s = interpolate(f, [0, dur], [1, 1.04], clamp);
@@ -100,7 +103,7 @@ const BitePanel: React.FC<{dur: number}> = ({dur}) => {
       >
         <OffthreadVideo
           src={staticFile('bite.mp4')}
-          volume={1}
+          muted={muted}
           style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${s})`, filter: 'contrast(1.06) saturate(1.05)'}}
         />
       </div>
@@ -229,9 +232,9 @@ const Intro: React.FC = () => {
   const f = useCurrentFrame();
   const glow = interpolate(f, [0, 70], [0, 1], {...clamp, easing: ease});
   const logoIn = interpolate(f, [30, 110], [0, 1], {...clamp, easing: ease});
-  const sweep = interpolate(f, [95, 160], [-20, 120], clamp);
-  const tag = interpolate(f, [120, 160], [0, 1], {...clamp, easing: ease});
-  const out = interpolate(f, [185, INTRO], [1, 0], clamp);
+  const sweep = interpolate(f, [85, 145], [-20, 120], clamp);
+  const tag = interpolate(f, [105, 145], [0, 1], {...clamp, easing: ease});
+  const out = interpolate(f, [INTRO - 22, INTRO], [1, 0], clamp);
   return (
     <AbsoluteFill style={{background: C.obsidian}}>
       <AbsoluteFill
@@ -246,7 +249,7 @@ const Intro: React.FC = () => {
           width={1100}
           sweep={sweep}
           opacity={logoIn}
-          scale={interpolate(logoIn, [0, 1], [0.9, 1]) + interpolate(f, [110, INTRO], [0, 0.03], clamp)}
+          scale={interpolate(logoIn, [0, 1], [0.9, 1]) + interpolate(f, [110, INTRO], [0, 0.02], clamp)}
           blur={(1 - logoIn) * 18}
         />
         <div
@@ -265,18 +268,20 @@ const Intro: React.FC = () => {
 /* ─── End card ───────────────────────────────────────────────── */
 const EndCard: React.FC = () => {
   const f = useCurrentFrame();
-  const veil = interpolate(f, [70, 130], [0, 1], {...clamp, easing: ease});
-  const logoIn = interpolate(f, [100, 170], [0, 1], {...clamp, easing: ease});
-  const sweep = interpolate(f, [160, 225], [-20, 120], clamp);
-  const cta = interpolate(f, [170, 210], [0, 1], {...clamp, easing: ease});
-  const rule = interpolate(f, [185, 235], [0, 1], {...clamp, easing: ease});
-  const info = interpolate(f, [205, 245], [0, 1], {...clamp, easing: ease});
-  const addr = interpolate(f, [225, 265], [0, 1], {...clamp, easing: ease});
+  const veil = interpolate(f, [0, 36], [0, 1], {...clamp, easing: ease});
+  const logoIn = interpolate(f, [12, 72], [0, 1], {...clamp, easing: ease});
+  const sweep = interpolate(f, [70, 130], [-20, 120], clamp);
+  const cta = interpolate(f, [55, 95], [0, 1], {...clamp, easing: ease});
+  const rule = interpolate(f, [70, 120], [0, 1], {...clamp, easing: ease});
+  const info = interpolate(f, [85, 125], [0, 1], {...clamp, easing: ease});
+  const addr = interpolate(f, [100, 140], [0, 1], {...clamp, easing: ease});
   const fade = interpolate(f, [END.dur - 30, END.dur], [1, 0], clamp);
   return (
     <AbsoluteFill style={{opacity: fade}}>
-      <AbsoluteFill style={{filter: `blur(${veil * 14}px) brightness(${1 - veil * 0.62})`}}>
-        <Footage src="burger.mp4" start={END.start} dur={END.dur} push={0.05} />
+      <AbsoluteFill style={{filter: `blur(${veil * 16}px) brightness(${1 - veil * 0.6})`}}>
+        <Freeze frame={497}>
+          <BitePanel dur={498} muted />
+        </Freeze>
       </AbsoluteFill>
       <AbsoluteFill
         style={{opacity: veil, background: `radial-gradient(ellipse 60% 65% at 50% 45%, ${C.burgundy}88 0%, ${C.obsidian}ee 85%)`}}
@@ -368,7 +373,7 @@ const Scrim: React.FC = () => (
 
 /* ─── Soundtrack: source score, ducked under the bite ─────────── */
 const Soundtrack: React.FC = () => {
-  const bite = SHOTS[3];
+  const bite = SHOTS[5];
   return (
     <Audio
       src={staticFile('burger.mp4')}
