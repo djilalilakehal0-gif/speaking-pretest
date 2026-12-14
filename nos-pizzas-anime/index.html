@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nos Pizzas — Menu animé</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body { display: grid; place-items: center; }
+  /* Stage keeps the menu's exact 1672×941 proportions and fills the screen */
+  .stage {
+    position: relative;
+    width: min(100vw, calc(100vh * 1672 / 941));
+    aspect-ratio: 1672 / 941;
+    background: url(assets/menu-hd.jpg) center / 100% 100% no-repeat;
+    container-type: inline-size;
+  }
+  .pizza { position: absolute; pointer-events: none; }
+  /* Square disc, flattened back to the photo's perspective, spun on its own axis */
+  .pizza .disc {
+    position: absolute; left: 0; width: 100%; aspect-ratio: 1;
+    will-change: transform;
+  }
+  .pizza .disc img {
+    width: 100%; height: 100%; display: block;
+    filter: saturate(1.12) contrast(1.04) brightness(1.03);
+  }
+  /* Fixed warm sheen: stays put while the pizza turns, selling the 3D surface */
+  .pizza .sheen {
+    position: absolute; inset: 0; border-radius: 50%;
+    background:
+      radial-gradient(ellipse 50% 40% at 36% 28%, rgba(255,236,190,.14), transparent 70%),
+      radial-gradient(ellipse 70% 60% at 50% 55%, transparent 60%, rgba(60,15,0,.18) 100%);
+    mix-blend-mode: screen;
+    animation: sheen 3.2s ease-in-out infinite alternate;
+  }
+  @keyframes sheen { from { opacity: .65 } to { opacity: 1 } }
+  canvas.steam { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .render .pizza .sheen { animation: none; }
+  @media (prefers-reduced-motion: reduce) { .pizza .sheen { animation: none; } }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <canvas class="steam" id="steam"></canvas>
+</div>
+<script>
+(() => {
+  const W = 1672, H = 941;
+  // Top face of each pizza in source-image pixels (crust side band stays static underneath)
+  const PIZZAS = [
+    [114,157,82,47],[114,263,82,47],[114,367,82,47],[114,470,82,47],[113,569,83,46],[114,673,82,47],
+    [932,158,80,47],[932,264,80,47],[932,367,80,47],[932,470,80,47],[932,570,80,47],[932,673,80,47],
+  ];
+  // Steam sources: every pizza + both calzones
+  const SOURCES = PIZZAS.map(([cx,cy,rx,ry]) => ({ cx, cy, rx, ry, rate: 1 }))
+    .concat([{ cx: 110, cy: 808, rx: 70, ry: 30, rate: 1.3 }, { cx: 950, cy: 815, rx: 62, ry: 28, rate: 1.1 }]);
+
+  const LOOP = 16;                 // seconds — everything is periodic in LOOP, so a recorded loop is seamless
+  const params = new URLSearchParams(location.search);
+  const RENDER = params.has('render');
+  const stage = document.getElementById('stage');
+  if (RENDER) document.documentElement.classList.add('render');
+
+  const discs = PIZZAS.map(([cx,cy,rx,ry], i) => {
+    const el = document.createElement('div');
+    el.className = 'pizza';
+    el.style.left   = (cx - rx) / W * 100 + '%';
+    el.style.top    = (cy - ry) / H * 100 + '%';
+    el.style.width  = 2 * rx / W * 100 + '%';
+    el.style.height = 2 * ry / H * 100 + '%';
+    const disc = document.createElement('div');
+    disc.className = 'disc';
+    disc.style.top = -(rx - ry) / (2 * ry) * 100 + '%';   // centre the square on the ellipse
+    const img = new Image();
+    img.src = `assets/pizza-${String(i + 1).padStart(2, '0')}.png`;
+    img.alt = '';
+    disc.appendChild(img);
+    const sheen = document.createElement('div');
+    sheen.className = 'sheen';
+    sheen.style.top = disc.style.top; sheen.style.inset = 'auto'; sheen.style.left = '0';
+    sheen.style.width = '100%'; sheen.style.aspectRatio = '1';
+    sheen.style.transform = `scaleY(${ry / rx})`;
+    el.append(disc, sheen);
+    stage.insertBefore(el, stage.firstChild);
+    return { disc, k: ry / rx, phase: i * 47 };
+  });
+
+  // ---------- Steam: stateless particles, position is a pure function of time ----------
+  const canvas = document.getElementById('steam');
+  const ctx = canvas.getContext('2d');
+  const sprite = document.createElement('canvas');
+  sprite.width = sprite.height = 128;
+  { const s = sprite.getContext('2d'), g = s.createRadialGradient(64,64,0,64,64,64);
+    g.addColorStop(0, 'rgba(255,250,244,1)'); g.addColorStop(.35, 'rgba(255,248,240,.55)');
+    g.addColorStop(.7, 'rgba(255,245,235,.14)'); g.addColorStop(1, 'rgba(255,245,235,0)');
+    s.fillStyle = g; s.fillRect(0,0,128,128); }
+
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const TAU = Math.PI * 2;
+  // Each wisp is a ribbon of soft puffs that travels up a curling path
+  const wisps = [];
+  SOURCES.forEach(src => {
+    const n = Math.round(8 * src.rate);
+    for (let j = 0; j < n; j++) {
+      const cycles = 3 + Math.floor(rnd() * 3);            // life = LOOP / cycles → seamless loop
+      wisps.push({
+        src, life: LOOP / cycles, offset: (j / n + rnd() * 0.12) * LOOP,
+        x0: (rnd() * 2 - 1) * 0.62, y0: -0.55 + rnd() * 0.6,
+        rise: 58 + rnd() * 42, amp: 5 + rnd() * 7, curl: 1.1 + rnd() * 1.2,
+        lean: (rnd() * 2 - 1) * 12, w: 3.6 + rnd() * 2.4, alpha: 0.2 + rnd() * 0.12,
+        ph: rnd() * TAU, om: TAU * (1 + Math.floor(rnd() * 2)) / LOOP,
+      });
+    }
+  });
+
+  function resize() {
+    const r = stage.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+  }
+
+  function drawSteam(t) {
+    const sx = canvas.width / W, sy = canvas.height / H;
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(sx, 0, 0, sy, 0, 0);
+    for (const p of wisps) {
+      const age = (((t + p.offset) % p.life) + p.life) % p.life / p.life;   // 0→1
+      const head = age * 1.45, tail = head - 0.45, s = p.src;
+      const bx = s.cx + p.x0 * s.rx, by = s.cy + p.y0 * s.ry;
+      for (let u = Math.max(0, tail); u <= Math.min(1, head); u += 0.018) {
+        const e = 1 - Math.pow(1 - u, 1.35);
+        const x = bx + Math.sin(u * p.curl * TAU + p.ph + t * p.om) * p.amp * (0.3 + u) + p.lean * e;
+        const y = by - p.rise * e;
+        const size = p.w * (1 + 2.4 * u);
+        const along = Math.min(1, (u - tail) / 0.12) * Math.min(1, (head - u) / 0.08);   // soft ribbon ends
+        const env = Math.min(1, u / 0.15) * Math.pow(1 - u, 1.2);                         // born at base, dies at top
+        ctx.globalAlpha = p.alpha * along * env;
+        ctx.drawImage(sprite, x - size, y - size, size * 2, size * 2);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function frame(t) {
+    for (const d of discs) {
+      const ang = (t / LOOP * 360 + d.phase) % 360;
+      d.disc.style.transform = `scaleY(${d.k}) rotate(${ang}deg)`;
+    }
+    drawSteam(t);
+  }
+
+  resize();
+  window.addEventListener('resize', resize);
+  window.renderAt = t => { frame(t); };            // deterministic hook for video export
+  window.LOOP = LOOP;
+  if (!RENDER) {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const t0 = performance.now();
+    const tick = now => { frame(reduce ? 0 : (now - t0) / 1000); requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }
+})();
+</script>
+</body>
+</html>
