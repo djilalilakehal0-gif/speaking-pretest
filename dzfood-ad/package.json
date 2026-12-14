@@ -1,0 +1,19 @@
+{
+  "name": "dzfood-ad",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render DzFoodAd out/dzfood-ad.mp4 --codec=h264 --crf=14"
+  },
+  "dependencies": {
+    "@fontsource/bodoni-moda": "^5.3.1",
+    "@fontsource/el-messiri": "^5.3.1",
+    "@remotion/cli": "^4.0.549",
+    "@remotion/fonts": "^4.0.549",
+    "@types/react": "^19.3.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.549",
+    "typescript": "^7.0.2"
+  }
+}
