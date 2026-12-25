@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
-import { Bell, LogOut, Scissors, Settings, Smartphone, Tag, UserRound, UsersRound, Wallet } from 'lucide-react-native';
+import { Bell, LogOut, Scissors, Settings, Tag, UserRound, UsersRound, Wallet } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Linking, View } from 'react-native';
 
 import { Avatar, Row, Section } from '@/components/bits';
+import { DeleteAccountRow } from '@/components/DeleteAccountRow';
 import { Screen } from '@/components/Screen';
 import { T } from '@/components/Text';
 import { pushState, registerPush, type PushState } from '@/lib/push';
@@ -36,8 +37,8 @@ export default function More() {
         {push === 'ask' && <Row title="Allow alerts on this phone" sub="Hear about new bookings straight away" onPress={() => void registerPush(true).then(setPush)} />}
         {push === 'blocked' && <Row title="Alerts are off for this phone" sub="Turn them on in your phone’s settings" onPress={() => void Linking.openSettings()} />}
         <Row icon={UserRound} title="Your details" onPress={() => router.push('/edit-profile')} />
-        <Row icon={Smartphone} title="Open the customer app" sub="See what your customers see" onPress={() => router.push('/home')} />
-        <Row icon={LogOut} title="Sign out" onPress={() => void signOut().then(() => router.replace('/home'))} />
+        <Row icon={LogOut} title="Sign out" onPress={() => void signOut().then(() => router.replace('/sign-in'))} />
+        <DeleteAccountRow />
       </Section>
     </Screen>
   );

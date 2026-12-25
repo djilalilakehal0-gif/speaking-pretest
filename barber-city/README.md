@@ -1,6 +1,14 @@
 # Barber City
 
-Booking and management app for a barbershop: men's and children's cuts, Android and iOS from one codebase.
+Two apps for a barbershop, men's and children's cuts, Android and iOS, from one codebase and one database:
+
+| App | For | App id | Built with |
+| --- | --- | --- | --- |
+| **Barber City** | Customers | `com.barbercity.app` | default |
+| **Barber City Manager** | The owner and the barbers | `com.barbercity.manager` | `EXPO_PUBLIC_APP=shop` |
+
+`src/app/_layout.tsx` decides which screens each app has. An account works in both. Prices are in euros (`shop_settings.currency`).
+
 Expo SDK 58, React Native, TypeScript, Supabase.
 
 **Customers** browse prices, pick a barber and a time, book for themselves or their children, move or cancel, and get reminders.
@@ -17,7 +25,7 @@ npm ci
 npm run db:start          # local Supabase; prints the URL and the anon key
 cp .env.example .env.local   # paste those two values
 npm run db:demo           # optional: demo accounts and three months of history
-npm start
+npm start                 # the customer app; npm run start:shop for the manager
 ```
 
 Demo accounts, all with the password `barbercity`: `admin@demo.test`, `barber@demo.test`, `customer@demo.test`.
@@ -42,14 +50,15 @@ In **Authentication > SMTP** connect your own mail service. Supabase's built-in 
 
 ### 2. The first admin
 
-Sign up in the app, then run this once in the SQL editor. Later roles are given in the app, under Customers.
+Sign up in either app, then run this once in the SQL editor. Later roles are given in Barber City Manager, under Customers.
+A barber signs up in the manager app and waits there until you do.
 
 ```sql
 update public.profiles set role = 'admin'
 where id = (select id from auth.users where email = 'YOU@EXAMPLE.COM');
 ```
 
-In the app, open **More** and set the address, phone, currency, time zone, opening hours, team and prices.
+In the manager app, open **More** and set the address, phone, currency, time zone, opening hours, team and prices.
 The seeded menu, barbers and offers are samples: replace them.
 
 ### 3. Push notifications
@@ -77,8 +86,9 @@ Without this step everything else works, and messages still appear inside the ap
 Add the variables below to the EAS `production` environment, then:
 
 ```bash
-npx eas-cli build --platform all --profile production
-npx eas-cli submit --platform all
+npx eas-cli build --platform all --profile production        # customers
+npx eas-cli build --platform all --profile production-shop   # manager
+npx eas-cli submit --platform all --profile production       # then production-shop
 ```
 
 | Variable | What it is |
@@ -86,14 +96,15 @@ npx eas-cli submit --platform all
 | `EXPO_PUBLIC_SUPABASE_URL` | Project URL |
 | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Public key. Never the service role key |
 | `EAS_PROJECT_ID` | Needed for push |
-| `GOOGLE_SERVICES_JSON` | Path to Firebase's `google-services.json`. Android push only |
+| `GOOGLE_SERVICES_JSON` | Path to Firebase's `google-services.json`, with both app ids in it. Android push only |
 
-The app id is `com.barbercity.app` (`app.config.ts`). It can't change after the first release.
+The app ids are in `app.config.ts`. They can't change after the first release.
 Both stores also ask for a privacy policy URL.
 
 ### APK from GitHub
 
-`.github/workflows/build-barber-city-apk.yml` tests every pull request. On `main` it publishes a signed APK to Releases.
+`.github/workflows/build-barber-city-apk.yml` tests every pull request. On `main` it publishes two signed APKs to Releases:
+`BarberCity.apk` and `BarberCityManager.apk`.
 The workflow holds the live project's URL and publishable key. To point builds at another project, set the repository
 variables `BARBER_CITY_SUPABASE_URL` and `BARBER_CITY_SUPABASE_ANON_KEY`.
 
@@ -112,14 +123,14 @@ Payments are recorded, not charged: customers pay at the shop.
 npm run typecheck && npm run lint
 npm test                  # time, money and form helpers
 npm run test:db           # booking rules and permissions. Wipes local bookings and accounts
-npm run db:reset && npm run db:demo && npm run build:web && npm run test:e2e   # the app in a browser
+npm run db:reset && npm run db:demo && npm run build:web && npm run build:web:shop && npm run test:e2e   # both apps in a browser
 ```
 
 ## Where things are
 
 | | |
 | --- | --- |
-| `src/app` | Screens. `manage/` is the staff side |
+| `src/app` | Screens. `manage/` is the manager app |
 | `src/components` | Design system |
 | `src/lib/api.ts` | Every read and write |
 | `supabase/migrations` | Tables, permissions, booking rules, reports |

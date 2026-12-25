@@ -8,6 +8,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const assets = fileURLToPath(new URL('../assets/', import.meta.url));
 const logo = `data:image/png;base64,${readFileSync(assets + 'brand/logo.png', 'base64')}`;
 const INK = '#080808';
+const BURGUNDY = '#5C1622'; // the shop app's icon, so the two are told apart at a glance
 const SCISSORS = [508, 927, 260, 260]; // x, y, width, height inside the logo
 
 const browser = await chromium.launch();
@@ -73,5 +74,7 @@ await draw('adaptive-monochrome.png', 1024, 0.65, { mono: true });
 await draw('splash-icon.png', 1024, 1);
 await draw('notification-icon.png', 96, 1, { mono: true, crop: SCISSORS });
 await draw('favicon.png', 64, 1, { bg: INK });
+await draw('icon-shop.png', 1024, 0.98, { bg: BURGUNDY });
+await draw('favicon-shop.png', 64, 1, { bg: BURGUNDY });
 await draw('logo.webp', 840, 1);
 await browser.close();

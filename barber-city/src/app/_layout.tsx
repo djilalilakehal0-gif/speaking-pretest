@@ -14,7 +14,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Empty } from '@/components/bits';
 import { FeedbackProvider } from '@/components/feedback';
 import { queryClient } from '@/lib/api';
-import { isConfigured } from '@/lib/env';
+import { isConfigured, isShopApp } from '@/lib/env';
 import { LiveUpdates } from '@/lib/live';
 import { SessionProvider } from '@/lib/session';
 import { color } from '@/theme';
@@ -46,10 +46,23 @@ export default function RootLayout() {
                 <LiveUpdates />
                 <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.ink } }}>
                   <Stack.Screen name="index" options={{ animation: 'none' }} />
-                  <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
-                  <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
-                  <Stack.Screen name="manage" options={{ animation: 'fade' }} />
-                  <Stack.Screen name="book/done" options={{ animation: 'fade', gestureEnabled: false }} />
+                  <Stack.Screen name="sign-in" options={{ animation: isShopApp ? 'fade' : 'default' }} />
+                  {/* Screens not named here (account, notifications, book/time) belong to both apps. */}
+                  <Stack.Protected guard={!isShopApp} redirectTo="/">
+                    <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
+                    <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+                    <Stack.Screen name="barber/[id]" />
+                    <Stack.Screen name="book/barber" />
+                    <Stack.Screen name="book/review" />
+                    <Stack.Screen name="book/done" options={{ animation: 'fade', gestureEnabled: false }} />
+                    <Stack.Screen name="booking/[id]" />
+                    <Stack.Screen name="children" />
+                    <Stack.Screen name="hours" />
+                  </Stack.Protected>
+                  <Stack.Protected guard={isShopApp} redirectTo="/">
+                    <Stack.Screen name="manage" options={{ animation: 'fade' }} />
+                    <Stack.Screen name="no-access" options={{ animation: 'fade' }} />
+                  </Stack.Protected>
                 </Stack>
               </FeedbackProvider>
             </ThemeProvider>

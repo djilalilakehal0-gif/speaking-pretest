@@ -2,7 +2,9 @@
   "cli": { "appVersionSource": "remote" },
   "build": {
     "preview": { "distribution": "internal", "android": { "buildType": "apk" }, "environment": "preview" },
-    "production": { "autoIncrement": true, "environment": "production" }
+    "preview-shop": { "extends": "preview", "env": { "EXPO_PUBLIC_APP": "shop" } },
+    "production": { "autoIncrement": true, "environment": "production" },
+    "production-shop": { "extends": "production", "env": { "EXPO_PUBLIC_APP": "shop" } }
   },
-  "submit": { "production": {} }
+  "submit": { "production": {}, "production-shop": {} }
 }

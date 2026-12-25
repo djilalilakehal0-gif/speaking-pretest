@@ -10,6 +10,7 @@ import { Button } from '@/components/Button';
 import { FormInput } from '@/components/fields';
 import { T } from '@/components/Text';
 import { afterAuth } from '@/lib/after-auth';
+import { isShopApp } from '@/lib/env';
 import { errorText } from '@/lib/errors';
 import { email, fullName, password, phone } from '@/lib/forms';
 import { supabase } from '@/lib/supabase';
@@ -35,9 +36,10 @@ export default function SignUp() {
   });
 
   return (
-    <AuthFrame title="Join Barber City" body="One account for you and your children.">
+    <AuthFrame title={isShopApp ? 'Join the team' : 'Join Barber City'}
+      body={isShopApp ? 'Create your account, then the owner gives you access.' : 'One account for you and your children.'}>
       <FormInput control={control} name="full_name" label="Full name" autoComplete="name" textContentType="name" autoCapitalize="words" />
-      <FormInput control={control} name="phone" label="Phone" hint="So your barber can reach you about a booking." keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" />
+      <FormInput control={control} name="phone" label="Phone" hint={isShopApp ? undefined : 'So your barber can reach you about a booking.'} keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" />
       <FormInput control={control} name="email" label="Email" keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="username" />
       <FormInput control={control} name="password" label="Password" hint="At least 8 characters." secureTextEntry autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" />
       {problem && <T c="burgundyText" accessibilityLiveRegion="assertive" style={{ marginBottom: space.lg }}>{problem}</T>}

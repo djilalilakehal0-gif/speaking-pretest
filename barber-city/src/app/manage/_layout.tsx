@@ -7,9 +7,10 @@ import { color } from '@/theme';
 
 /** Keeps customers out of the staff area. The database enforces the same rule on its own. */
 export default function ManageLayout() {
-  const { ready, isStaff, isAdmin } = useSession();
+  const { ready, userId, isStaff, isAdmin } = useSession();
   if (!ready) return <View style={{ flex: 1, backgroundColor: color.ink }}><Loading /></View>;
-  if (!isStaff) return <Redirect href="/home" />;
+  if (!userId) return <Redirect href="/sign-in" />;
+  if (!isStaff) return <Redirect href="/no-access" />;
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.ink } }}>
       <Stack.Screen name="(tabs)" />

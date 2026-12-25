@@ -10,6 +10,7 @@ import { Logo } from '@/components/Logo';
 import { T } from '@/components/Text';
 import { ONBOARDED } from '@/lib/keys';
 import { barbersQuery, servicesQuery, shopQuery } from '@/lib/api';
+import { isShopApp } from '@/lib/env';
 import { errorText } from '@/lib/errors';
 import { useSession } from '@/lib/session';
 import { color, space } from '@/theme';
@@ -42,11 +43,11 @@ export default function Splash() {
 
   useEffect(() => {
     if (!played || !loaded || !ready) return;
-    void AsyncStorage.getItem(ONBOARDED).then((seen) => {
-      if (isAdmin) router.replace('/manage');
-      else if (isStaff) router.replace('/manage/calendar');
-      else router.replace(seen || userId ? '/home' : '/onboarding');
-    });
+    if (isShopApp) {
+      router.replace(!userId ? '/sign-in' : isAdmin ? '/manage' : isStaff ? '/manage/calendar' : '/no-access');
+      return;
+    }
+    void AsyncStorage.getItem(ONBOARDED).then((seen) => router.replace(seen || userId ? '/home' : '/onboarding'));
   }, [played, loaded, ready, userId, isAdmin, isStaff]);
 
   const grow = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));

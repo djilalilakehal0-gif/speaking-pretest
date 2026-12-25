@@ -8,6 +8,7 @@ import { Press } from '@/components/Press';
 import { Screen } from '@/components/Screen';
 import { T } from '@/components/Text';
 import { useMarkRead, useNotifications, useShop } from '@/lib/api';
+import { isShopApp } from '@/lib/env';
 import { useSession } from '@/lib/session';
 import { formatWhen } from '@/lib/time';
 import { color, space } from '@/theme';
@@ -15,7 +16,7 @@ import { color, space } from '@/theme';
 const ICONS: Record<string, LucideIcon> = { booked: CalendarCheck2, rescheduled: CalendarClock, cancelled: CalendarX2, reminder: BellRing, offer: Tag };
 
 export default function Notifications() {
-  const { session, isStaff } = useSession();
+  const { session } = useSession();
   const { tz } = useShop();
   const list = useNotifications();
   const { mutate } = useMarkRead();
@@ -37,7 +38,7 @@ export default function Notifications() {
         {(rows) => rows.length === 0 ? <Empty title="All quiet" body="Confirmations and reminders will show up here." /> : rows.map((n) => {
           const Icon = ICONS[n.kind] ?? BellRing;
           const unread = !n.read_at || fresh.current.has(n.id);
-          const open = n.appointment_id ? () => router.push(isStaff ? `/manage/booking/${n.appointment_id}` : `/booking/${n.appointment_id}`) : n.kind === 'offer' ? () => router.push('/services') : undefined;
+          const open = n.appointment_id ? () => router.push(isShopApp ? `/manage/booking/${n.appointment_id}` : `/booking/${n.appointment_id}`) : n.kind === 'offer' && !isShopApp ? () => router.push('/services') : undefined;
           return (
             <Press key={n.id} disabled={!open} onPress={open} style={s.row} accessibilityLabel={`${unread ? 'New. ' : ''}${n.title}. ${n.body}`}>
               <Icon size={20} color={unread ? color.gold : color.faint} style={{ marginTop: 2 }} />

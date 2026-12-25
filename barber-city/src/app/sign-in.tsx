@@ -10,6 +10,7 @@ import { Button } from '@/components/Button';
 import { FormInput } from '@/components/fields';
 import { T } from '@/components/Text';
 import { afterAuth } from '@/lib/after-auth';
+import { isShopApp } from '@/lib/env';
 import { errorText } from '@/lib/errors';
 import { email } from '@/lib/forms';
 import { supabase } from '@/lib/supabase';
@@ -34,7 +35,8 @@ export default function SignIn() {
   });
 
   return (
-    <AuthFrame title="Welcome back" body="Sign in to see and change your bookings.">
+    <AuthFrame back={!isShopApp} title={isShopApp ? 'Run the shop' : 'Welcome back'}
+      body={isShopApp ? 'Sign in to your calendar, customers and takings.' : 'Sign in to see and change your bookings.'}>
       <FormInput control={control} name="email" label="Email" keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="username" />
       <FormInput control={control} name="password" label="Password" secureTextEntry autoCapitalize="none" autoComplete="current-password" textContentType="password" onSubmitEditing={() => void submit()} />
       {problem && <T c="burgundyText" accessibilityLiveRegion="assertive" style={{ marginBottom: space.lg }}>{problem}</T>}

@@ -5,6 +5,7 @@ import {
 } from '@tanstack/react-query';
 
 import type { Database, TablesInsert, TablesUpdate } from './database.types';
+import { isShopApp } from './env';
 import { useSession } from './session';
 import { supabase } from './supabase';
 import { addDays, daysBetween, today, zonedToIso } from './time';
@@ -144,7 +145,11 @@ export function useNotifications() {
   const { userId } = useSession();
   return useQuery({
     queryKey: ['notifications', userId], enabled: !!userId,
-    queryFn: () => unwrap(supabase.from('notifications').select().order('created_at', { ascending: false }).limit(100)),
+    queryFn: async () => {
+      const rows = await unwrap(supabase.from('notifications').select('*, appointment:appointments(customer_id)').order('created_at', { ascending: false }).limit(100));
+      // The team books haircuts too: in the customer app they see only what is about their own visits.
+      return isShopApp ? rows : rows.filter((n) => !n.appointment || n.appointment.customer_id === userId);
+    },
   });
 }
 
