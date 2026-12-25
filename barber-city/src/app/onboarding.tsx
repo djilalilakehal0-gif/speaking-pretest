@@ -9,12 +9,13 @@ import { ScrollView, StyleSheet, type ScrollViewInstance, useWindowDimensions, V
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
-import { Skyline, Wordmark } from '@/components/Logo';
+import { Logo, Skyline } from '@/components/Logo';
 import { T } from '@/components/Text';
 import { ONBOARDED } from '@/lib/keys';
 import { useSession } from '@/lib/session';
 import { color, MAX_WIDTH, space } from '@/theme';
 
+const LOGO = 104;
 const PAGES = [
   { photo: chair, title: 'Your chair is waiting', body: 'See every free time at the shop and book it in under a minute.' },
   { photo: fade, title: 'Pick who cuts your hair', body: 'Choose your barber, or take whoever is free first.' },
@@ -28,6 +29,9 @@ export default function Onboarding() {
   const scroller = useRef<ScrollViewInstance>(null);
   const [page, setPage] = useState(0);
   const last = page === PAGES.length - 1;
+  // the poles stand between the logo and the words, however short the phone is
+  const polesEnd = height - insets.bottom - 176 - 160;
+  const poles = Math.max(80, Math.min(380, (width - 2 * space.xl) / 1.2, polesEnd - insets.top - space.lg - LOGO - space.xl));
 
   const leave = async (to: '/home' | '/sign-up') => {
     await AsyncStorage.setItem(ONBOARDED, '1');
@@ -46,7 +50,7 @@ export default function Onboarding() {
         {PAGES.map((p, i) => (
           <View key={p.title} style={{ width, height }} aria-hidden={i !== page}>
             {p.photo ? <Image source={p.photo} style={{ width, height: height * 0.72 }} contentFit="cover" /> : (
-              <View style={{ height: height * 0.66, alignItems: 'center', justifyContent: 'flex-end' }}><Skyline height={Math.min(height * 0.44, 380)} scheme="kids" turning={i === page} /></View>
+              <View style={{ height: polesEnd, alignItems: 'center', justifyContent: 'flex-end' }}><Skyline height={poles} scheme="kids" turning={i === page} /></View>
             )}
             {p.photo && <LinearGradient colors={['rgba(8,8,8,0.35)', 'rgba(8,8,8,0)', color.ink]} locations={[0, 0.3, 1]} style={[StyleSheet.absoluteFill, { height: height * 0.72 + 1 }]} />}
             <View style={[s.words, { bottom: insets.bottom + 176 }]}>
@@ -56,7 +60,7 @@ export default function Onboarding() {
           </View>
         ))}
       </ScrollView>
-      <View style={[s.top, { top: insets.top + space.lg }]}><Wordmark /></View>
+      <View style={[s.top, { top: insets.top + space.lg }]}><Logo size={LOGO} /></View>
       <View style={[s.foot, { bottom: insets.bottom + space.lg }]}>
         <View style={{ flexDirection: 'row', gap: 6, marginBottom: space.sm }} accessible accessibilityLabel={`Page ${page + 1} of ${PAGES.length}`}>
           {PAGES.map((p, i) => <View key={p.title} style={{ height: 4, width: i === page ? 28 : 10, borderRadius: 2, backgroundColor: i === page ? color.gold : 'rgba(255,255,255,0.28)' }} />)}

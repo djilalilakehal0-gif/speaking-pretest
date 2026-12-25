@@ -1,7 +1,14 @@
+import logo from '@assets/logo.webp';
+import { Image } from 'expo-image';
 import { View } from 'react-native';
 
 import { Pole, type PoleScheme } from './Pole';
 import { T } from './Text';
+
+/** The full emblem. Its lettering reads from about 90 points up. */
+export function Logo({ size = 104 }: { size?: number }) {
+  return <Image source={logo} accessibilityLabel="Barber City" style={{ width: size, height: size }} contentFit="contain" priority="high" />;
+}
 
 // Barber poles as towers: the "city" in the name.
 const TOWERS = [0.52, 0.8, 1, 0.68, 0.42];

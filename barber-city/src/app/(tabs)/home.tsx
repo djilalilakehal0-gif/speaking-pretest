@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar, Load, Row, Section } from '@/components/bits';
 import { Button } from '@/components/Button';
 import { Glass } from '@/components/Glass';
-import { Skyline, Wordmark } from '@/components/Logo';
+import { Logo, Skyline, Wordmark } from '@/components/Logo';
 import { Press } from '@/components/Press';
 import { TAB_BAR_SPACE } from '@/components/Screen';
 import { T } from '@/components/Text';
@@ -44,7 +44,10 @@ export default function Home() {
         <LinearGradient colors={['rgba(8,8,8,0.6)', 'rgba(8,8,8,0.1)', 'rgba(8,8,8,0.55)', color.ink]} locations={[0, 0.28, 0.6, 1]} style={StyleSheet.absoluteFill} />
         <View style={[s.column, { flex: 1, paddingTop: insets.top + space.md }]}>
           <View style={s.top}>
-            <Wordmark />
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+              <View aria-hidden><Logo size={52} /></View>
+              <Wordmark />
+            </View>
             <Press onPress={() => router.push('/notifications')} accessibilityLabel={unread ? `Notifications, ${unread} unread` : 'Notifications'}>
               <Glass style={s.bell}><View><Bell size={20} color={color.white} /></View>{unread > 0 && <View style={s.dot} />}</Glass>
             </Press>
