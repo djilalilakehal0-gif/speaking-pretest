@@ -93,8 +93,9 @@ Both stores also ask for a privacy policy URL.
 
 ### APK from GitHub
 
-`.github/workflows/build-barber-city-apk.yml` tests every pull request. On `main` it publishes a signed APK to Releases,
-once the repository variables `BARBER_CITY_SUPABASE_URL` and `BARBER_CITY_SUPABASE_ANON_KEY` exist.
+`.github/workflows/build-barber-city-apk.yml` tests every pull request. On `main` it publishes a signed APK to Releases.
+The workflow holds the live project's URL and publishable key. To point builds at another project, set the repository
+variables `BARBER_CITY_SUPABASE_URL` and `BARBER_CITY_SUPABASE_ANON_KEY`.
 
 ## How booking stays correct
 
