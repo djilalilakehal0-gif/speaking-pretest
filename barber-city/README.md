@@ -108,6 +108,17 @@ Both stores also ask for a privacy policy URL.
 The workflow holds the live project's URL and publishable key. To point builds at another project, set the repository
 variables `BARBER_CITY_SUPABASE_URL` and `BARBER_CITY_SUPABASE_ANON_KEY`.
 
+### iPhone, without the App Store
+
+`.github/workflows/pages.yml` publishes both apps as websites on every push to `main`:
+
+- Customers: https://djilalilakehal0-gif.github.io/speaking-pretest/barber-city/
+- Manager: https://djilalilakehal0-gif.github.io/speaking-pretest/barber-city-manager/
+
+Opened in Safari, they explain how to add themselves to the home screen, where they run full screen under their own icon.
+The addresses never change, so they are safe to print. Messages appear inside the app; there are no push alerts here.
+To build the same folders locally: `npm run build:pages -- dist-pages`.
+
 ## How booking stays correct
 
 - Free times come from one database function that combines opening hours, shifts, closures, time off and existing bookings.
@@ -123,7 +134,7 @@ Payments are recorded, not charged: customers pay at the shop.
 npm run typecheck && npm run lint
 npm test                  # time, money and form helpers
 npm run test:db           # booking rules and permissions. Wipes local bookings and accounts
-npm run db:reset && npm run db:demo && npm run build:web && npm run build:web:shop && npm run test:e2e   # both apps in a browser
+npm run db:reset && npm run db:demo && npm run build:web && npm run build:web:shop && npm run build:pages && npm run test:e2e   # both apps in a browser
 ```
 
 ## Where things are

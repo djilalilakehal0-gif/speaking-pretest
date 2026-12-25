@@ -76,5 +76,8 @@ await draw('notification-icon.png', 96, 1, { mono: true, crop: SCISSORS });
 await draw('favicon.png', 64, 1, { bg: INK });
 await draw('icon-shop.png', 1024, 0.98, { bg: BURGUNDY });
 await draw('favicon-shop.png', 64, 1, { bg: BURGUNDY });
+// iPhone home screen, for the web version
+await draw('web-icon.png', 512, 0.98, { bg: INK });
+await draw('web-icon-shop.png', 512, 0.98, { bg: BURGUNDY });
 await draw('logo.webp', 840, 1);
 await browser.close();

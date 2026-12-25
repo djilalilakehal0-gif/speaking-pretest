@@ -13,6 +13,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Empty } from '@/components/bits';
 import { FeedbackProvider } from '@/components/feedback';
+import { InstallHint } from '@/components/InstallHint';
 import { queryClient } from '@/lib/api';
 import { isConfigured, isShopApp } from '@/lib/env';
 import { LiveUpdates } from '@/lib/live';
@@ -45,6 +46,7 @@ export default function RootLayout() {
             <ThemeProvider value={theme}>
               <FeedbackProvider>
                 <LiveUpdates />
+                <InstallHint />
                 <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.ink } }}>
                   <Stack.Screen name="index" options={{ animation: 'none' }} />
                   <Stack.Screen name="sign-in" options={{ animation: isShopApp ? 'fade' : 'default' }} />
