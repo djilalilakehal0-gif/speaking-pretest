@@ -17,16 +17,16 @@ export default function Services() {
   const category: Category = params.category === 'children' ? 'children' : 'men';
   const services = useQuery(servicesQuery);
   return (
-    <Screen tabs title="Services" onRefresh={() => void services.refetch()} refreshing={services.isRefetching}>
-      <Segmented label="Who is it for" value={category} onChange={(c) => router.setParams({ category: c })}
-        options={[{ value: 'men', label: 'Men' }, { value: 'children', label: 'Children' }]} />
-      {params.promo && <T v="label" c="gold" style={{ marginTop: space.lg }}>Code {params.promo} is added when you book.</T>}
+    <Screen tabs title="Prestations" onRefresh={() => void services.refetch()} refreshing={services.isRefetching}>
+      <Segmented label="Pour qui" value={category} onChange={(c) => router.setParams({ category: c })}
+        options={[{ value: 'men', label: 'Hommes' }, { value: 'children', label: 'Enfants' }]} />
+      {params.promo && <T v="label" c="gold" style={{ marginTop: space.lg }}>Code {params.promo} sera appliqué à la réservation.</T>}
       <Animated.View key={category} entering={FadeIn.duration(220).reduceMotion(ReduceMotion.System)} style={{ marginTop: space.lg }}>
         {category === 'children' && (
           <View style={s.kids}>
             <View style={{ flex: 1, gap: space.xs }}>
-              <T v="section">No rush, no fuss</T>
-              <T style={{ color: '#C5D9EC' }}>You book, you stay, and we go at your child’s pace. Tell us about anything they find hard in the booking note.</T>
+              <T v="section">Tout en douceur</T>
+              <T style={{ color: '#C5D9EC' }}>Vous réservez, vous restez, et nous suivons le rythme de votre enfant. Signalez-nous dans la note tout ce qui le gêne.</T>
             </View>
             <Skyline height={96} scheme="kids" turning />
           </View>
@@ -36,7 +36,7 @@ export default function Services() {
             const list = all.filter((v) => v.active && v.category === category);
             return list.length ? list.map((v) => (
               <ServiceLine key={v.id} service={v} onPress={() => router.push({ pathname: '/book/barber', params: { service: v.id, promo: params.promo } })} />
-            )) : <Empty title="Nothing on this list yet" body="Check the other one, or ask at the shop." />;
+            )) : <Empty title="Rien dans cette liste pour l’instant" body="Regardez l’autre liste ou demandez au salon." />;
           }}
         </Load>
       </Animated.View>

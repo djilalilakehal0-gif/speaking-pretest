@@ -16,13 +16,13 @@ export default function ManageServices() {
   const { currency } = useShop();
   const services = useQuery(servicesQuery);
   return (
-    <Screen back title="Services" action={<Button title="Add" icon={Plus} compact onPress={() => router.push('/manage/services/new')} />}>
+    <Screen back title="Prestations" action={<Button title="Ajouter" icon={Plus} compact onPress={() => router.push('/manage/services/new')} />}>
       <Load query={services}>
         {(all) => (Object.keys(CATEGORIES) as Category[]).map((c) => (
           <Section key={c} title={CATEGORIES[c]} style={c === 'men' && { marginTop: 0 }}>
             {all.some((v) => v.category === c) ? all.filter((v) => v.category === c).map((v) => (
-              <Row key={v.id} title={v.name} sub={`${formatDuration(v.duration_minutes)}${v.active ? '' : ', hidden from customers'}`} right={formatMoney(v.price_cents, currency)} onPress={() => router.push(`/manage/services/${v.id}`)} />
-            )) : <T c="muted">Nothing here yet.</T>}
+              <Row key={v.id} title={v.name} sub={`${formatDuration(v.duration_minutes)}${v.active ? '' : ', masquée aux clients'}`} right={formatMoney(v.price_cents, currency)} onPress={() => router.push(`/manage/services/${v.id}`)} />
+            )) : <T c="muted">Rien ici pour l’instant.</T>}
           </Section>
         ))}
       </Load>

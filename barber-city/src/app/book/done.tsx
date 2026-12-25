@@ -30,9 +30,9 @@ export default function Done() {
   return (
     <Screen footer={
       <View style={{ gap: space.sm }}>
-        {canAsk && <Button title="Remind me on this phone" onPress={() => void registerPush(true).then(() => setCanAsk(false))} />}
-        <Button title="View booking" kind={canAsk ? 'outline' : 'gold'} onPress={() => router.replace(`/booking/${id}`)} />
-        <Button title="Back to home" kind="plain" onPress={() => { if (router.canDismiss()) router.dismissAll(); router.replace('/home'); }} />
+        {canAsk && <Button title="Me le rappeler sur ce téléphone" onPress={() => void registerPush(true).then(() => setCanAsk(false))} />}
+        <Button title="Voir le rendez-vous" kind={canAsk ? 'outline' : 'gold'} onPress={() => router.replace(`/booking/${id}`)} />
+        <Button title="Retour à l’accueil" kind="plain" onPress={() => { if (router.canDismiss()) router.dismissAll(); router.replace('/home'); }} />
       </View>
     }>
       <Load query={booking}>
@@ -43,10 +43,10 @@ export default function Done() {
             </View>
             <View style={s.ground} />
             <Animated.View entering={FadeIn.delay(300).duration(400).reduceMotion(ReduceMotion.System)} style={{ alignItems: 'center', gap: space.sm }}>
-              <T v="hero" center>You’re booked</T>
-              <T v="section" c="gold" center>{formatDay(dayOf(a.starts_at, tz), { weekday: 'long', day: 'numeric', month: 'long' })} at {timeOf(a.starts_at, tz)}</T>
-              <T c="muted" center>{a.service_name}{a.child_name ? ` for ${a.child_name}` : ''} with {a.barber_name}</T>
-              <T v="label" c="muted" center style={{ marginTop: space.lg }}>Booking reference {a.reference}</T>
+              <T v="hero" center>C’est réservé</T>
+              <T v="section" c="gold" center>{formatDay(dayOf(a.starts_at, tz), { weekday: 'long', day: 'numeric', month: 'long' })} à {timeOf(a.starts_at, tz)}</T>
+              <T c="muted" center>{a.service_name}{a.child_name ? ` pour ${a.child_name}` : ''} avec {a.barber_name}</T>
+              <T v="label" c="muted" center style={{ marginTop: space.lg }}>Référence {a.reference}</T>
             </Animated.View>
           </View>
         )}

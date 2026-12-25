@@ -17,9 +17,9 @@ import { color, MAX_WIDTH, space } from '@/theme';
 
 const LOGO = 104;
 const PAGES = [
-  { photo: chair, title: 'Your chair is waiting', body: 'See every free time at the shop and book it in under a minute.' },
-  { photo: fade, title: 'Pick who cuts your hair', body: 'Choose your barber, or take whoever is free first.' },
-  { photo: null, title: 'Bring the kids', body: 'Add your children once and book for the whole family from your own account.' },
+  { photo: chair, title: 'Votre fauteuil vous attend', body: 'Voyez tous les créneaux libres du salon et réservez en moins d’une minute.' },
+  { photo: fade, title: 'Choisissez votre barbier', body: 'Prenez rendez-vous avec votre barbier, ou avec le premier disponible.' },
+  { photo: null, title: 'Venez avec les enfants', body: 'Ajoutez vos enfants une seule fois et réservez pour toute la famille depuis votre compte.' },
 ];
 
 export default function Onboarding() {
@@ -62,11 +62,11 @@ export default function Onboarding() {
       </ScrollView>
       <View style={[s.top, { top: insets.top + space.lg }]}><Logo size={LOGO} /></View>
       <View style={[s.foot, { bottom: insets.bottom + space.lg }]}>
-        <View style={{ flexDirection: 'row', gap: 6, marginBottom: space.sm }} accessible accessibilityLabel={`Page ${page + 1} of ${PAGES.length}`}>
+        <View style={{ flexDirection: 'row', gap: 6, marginBottom: space.sm }} accessible accessibilityLabel={`Page ${page + 1} sur ${PAGES.length}`}>
           {PAGES.map((p, i) => <View key={p.title} style={{ height: 4, width: i === page ? 28 : 10, borderRadius: 2, backgroundColor: i === page ? color.gold : 'rgba(255,255,255,0.28)' }} />)}
         </View>
-        <Button title={last ? (session ? 'Start booking' : 'Create an account') : 'Continue'} onPress={() => (last ? void leave(session ? '/home' : '/sign-up') : next())} />
-        <Button title={last ? 'Look around first' : 'Skip'} kind="plain" onPress={() => void leave('/home')} />
+        <Button title={last ? (session ? 'Réserver' : 'Créer un compte') : 'Continuer'} onPress={() => (last ? void leave(session ? '/home' : '/sign-up') : next())} />
+        <Button title={last ? 'Découvrir d’abord' : 'Passer'} kind="plain" onPress={() => void leave('/home')} />
       </View>
     </View>
   );

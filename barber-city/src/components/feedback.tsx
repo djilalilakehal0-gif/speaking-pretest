@@ -49,7 +49,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
               {question?.body && <T c="muted">{question.body}</T>}
               <View style={{ gap: space.sm, marginTop: space.md }}>
                 <Button title={question?.yes ?? ''} kind={question?.danger ? 'danger' : 'gold'} onPress={() => answer(true)} />
-                <Button title={question?.no ?? 'Not now'} kind="plain" onPress={() => answer(false)} />
+                <Button title={question?.no ?? 'Pas maintenant'} kind="plain" onPress={() => answer(false)} />
               </View>
             </View>
           </View>

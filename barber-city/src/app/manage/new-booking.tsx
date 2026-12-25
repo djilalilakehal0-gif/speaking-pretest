@@ -40,31 +40,31 @@ export default function NewBooking() {
   const able = barbers.filter((b) => service && b.serviceIds.includes(service));
   const barber = able.find((b) => b.id === picked)?.id ?? able[0]?.id;
   const phoneCheck = optionalPhone.safeParse(phone);
-  const nameError = !customer && name.trim().length === 0 ? 'Enter the customer’s name.' : undefined;
+  const nameError = !customer && name.trim().length === 0 ? 'Saisissez le nom du client.' : undefined;
   const phoneError = phoneCheck.success ? undefined : phoneCheck.error.issues[0].message;
 
   const save = () => {
     setTried(true);
     if (!service || !barber || !at || nameError || phoneError) return;
     book.mutate({ p_service: service, p_barber: barber, p_starts_at: at, p_guest_name: name, p_guest_phone: phone, p_note: note, p_customer: customer?.id }, {
-      onSuccess: (a) => { toast(`Booked for ${whenInText(a.starts_at, tz)}.`); router.replace(`/manage/booking/${a.id}`); },
+      onSuccess: (a) => { toast(`Rendez-vous réservé : ${whenInText(a.starts_at, tz)}.`); router.replace(`/manage/booking/${a.id}`); },
       onError: (e) => { toast(errorText(e)); setAt(null); },
     });
   };
 
   return (
-    <Screen back title="New booking" footer={<Button title={at ? `Book ${whenInText(at, tz)}` : 'Choose a time'} onPress={save} disabled={!at} busy={book.isPending} />}>
-      {customer ? <Input label="Customer" value={customer.full_name || customer.email} editable={false} /> : (
+    <Screen back title="Nouveau rendez-vous" footer={<Button title={at ? `Réserver ${whenInText(at, tz)}` : 'Choisissez une heure'} onPress={save} disabled={!at} busy={book.isPending} />}>
+      {customer ? <Input label="Client" value={customer.full_name || customer.email} editable={false} /> : (
         <>
-          <Input label="Customer’s name" value={name} onChangeText={setName} autoCapitalize="words" maxLength={80} error={tried ? nameError : undefined} />
-          <Input label="Phone" value={phone} onChangeText={setPhone} keyboardType="phone-pad" hint="Optional." error={tried ? phoneError : undefined} />
+          <Input label="Nom du client" value={name} onChangeText={setName} autoCapitalize="words" maxLength={80} error={tried ? nameError : undefined} />
+          <Input label="Téléphone" value={phone} onChangeText={setPhone} keyboardType="phone-pad" hint="Facultatif." error={tried ? phoneError : undefined} />
         </>
       )}
-      <Segmented label="Menu" value={category} onChange={(c) => { setCategory(c); setService(undefined); setAt(null); }} options={[{ value: 'men', label: 'Men' }, { value: 'children', label: 'Children' }]} />
+      <Segmented label="Carte" value={category} onChange={(c) => { setCategory(c); setService(undefined); setAt(null); }} options={[{ value: 'men', label: 'Hommes' }, { value: 'children', label: 'Enfants' }]} />
       <Load query={services}>
         {(all) => (
-          <Section title="Service" style={{ marginTop: space.xl }}>
-            <Select label="Service" bare value={service} onChange={(v) => { setService(v); setAt(null); }}
+          <Section title="Prestation" style={{ marginTop: space.xl }}>
+            <Select label="Prestation" bare value={service} onChange={(v) => { setService(v); setAt(null); }}
               options={all.filter((v) => v.active && v.category === category).map((v) => ({ value: v.id, label: v.name, sub: `${formatMoney(v.price_cents, currency)}, ${formatDuration(v.duration_minutes)}` }))} />
           </Section>
         )}
@@ -72,10 +72,10 @@ export default function NewBooking() {
       {service && (
         <>
           {able.length > 1 && (
-            <Section title="Barber"><Wrap>{able.map((b) => <Chip key={b.id} label={b.name} on={b.id === barber} onPress={() => { setBarber(b.id); setAt(null); }} />)}</Wrap></Section>
+            <Section title="Barbier"><Wrap>{able.map((b) => <Chip key={b.id} label={b.name} on={b.id === barber} onPress={() => { setBarber(b.id); setAt(null); }} />)}</Wrap></Section>
           )}
-          <Section title="Time"><TimePicker key={`${service}${barber}`} service={service} barber={barber} staff value={at} onChange={pickTime} /></Section>
-          <Section title="Note"><Input label="For the barber" value={note} onChangeText={setNote} multiline maxLength={500} /></Section>
+          <Section title="Heure"><TimePicker key={`${service}${barber}`} service={service} barber={barber} staff value={at} onChange={pickTime} /></Section>
+          <Section title="Note"><Input label="Pour le barbier" value={note} onChangeText={setNote} multiline maxLength={500} /></Section>
         </>
       )}
     </Screen>

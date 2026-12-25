@@ -15,7 +15,7 @@ import { supabase } from '@/lib/supabase';
 import { space } from '@/theme';
 
 const schema = z.object({ email });
-const resetSchema = z.object({ code: z.string().trim().regex(/^\d{6}$/, 'Enter the 6 digits from the email.'), password });
+const resetSchema = z.object({ code: z.string().trim().regex(/^\d{6}$/, 'Saisissez les 6 chiffres reçus par e-mail.'), password });
 
 export default function Forgot() {
   const toast = useToast();
@@ -40,27 +40,27 @@ export default function Forgot() {
     }
     const { error } = await supabase.auth.updateUser({ password: v.password });
     if (error) return setProblem(errorText(error));
-    toast('Password changed. You’re signed in.');
+    toast('Mot de passe modifié. Vous êtes connecté.');
     afterAuth();
   });
 
   return (
-    <AuthFrame title="Reset password" body={address ? `If ${address} has an account, a 6-digit code is on its way.` : 'Enter your email and we’ll send you a code.'}>
+    <AuthFrame title="Mot de passe oublié" body={address ? `Si un compte existe pour ${address}, un code à 6 chiffres vient de lui être envoyé.` : 'Saisissez votre e-mail et nous vous enverrons un code.'}>
       {address ? (
         <>
-          {!verified && <FormInput key="code" control={reset.control} name="code" label="6-digit code" keyboardType="number-pad" autoComplete="one-time-code" textContentType="oneTimeCode" maxLength={6} />}
-          <FormInput key="password" control={reset.control} name="password" label="New password" hint="At least 8 characters." secureTextEntry autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" />
+          {!verified && <FormInput key="code" control={reset.control} name="code" label="Code à 6 chiffres" keyboardType="number-pad" autoComplete="one-time-code" textContentType="oneTimeCode" maxLength={6} />}
+          <FormInput key="password" control={reset.control} name="password" label="Nouveau mot de passe" hint="8 caractères minimum." secureTextEntry autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" />
         </>
       ) : (
-        <FormInput control={ask.control} name="email" label="Email" keyboardType="email-address" autoCapitalize="none" autoComplete="email" onSubmitEditing={() => void send()} />
+        <FormInput control={ask.control} name="email" label="E-mail" keyboardType="email-address" autoCapitalize="none" autoComplete="email" onSubmitEditing={() => void send()} />
       )}
       {problem && <T c="burgundyText" accessibilityLiveRegion="assertive" style={{ marginBottom: space.lg }}>{problem}</T>}
       {address ? (
         <>
-          <Button title="Save new password" onPress={() => void save()} busy={reset.formState.isSubmitting} />
-          <Button title="Use another email" kind="plain" onPress={() => { setAddress(null); setVerified(false); setProblem(null); }} style={{ marginTop: space.sm }} />
+          <Button title="Enregistrer le mot de passe" onPress={() => void save()} busy={reset.formState.isSubmitting} />
+          <Button title="Utiliser un autre e-mail" kind="plain" onPress={() => { setAddress(null); setVerified(false); setProblem(null); }} style={{ marginTop: space.sm }} />
         </>
-      ) : <Button title="Send code" onPress={() => void send()} busy={ask.formState.isSubmitting} />}
+      ) : <Button title="Envoyer le code" onPress={() => void send()} busy={ask.formState.isSubmitting} />}
     </AuthFrame>
   );
 }

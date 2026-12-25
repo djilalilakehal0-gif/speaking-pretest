@@ -4,6 +4,7 @@ import { ChevronRight, type LucideIcon } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, Switch, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { STATUSES } from '@/lib/labels';
 import { errorText } from '@/lib/errors';
 import type { Status } from '@/lib/types';
 import { color, radius, space } from '@/theme';
@@ -16,7 +17,7 @@ import { T } from './Text';
 // ---- loading, failing, empty
 
 export function Loading() {
-  return <View style={s.center} accessibilityLabel="Loading"><ActivityIndicator color={color.gold} /></View>;
+  return <View style={s.center} accessibilityLabel="Chargement"><ActivityIndicator color={color.gold} /></View>;
 }
 export function Empty({ title, body, action, onAction }: { title: string; body?: string; action?: string; onAction?: () => void }) {
   return (
@@ -31,8 +32,8 @@ export function Empty({ title, body, action, onAction }: { title: string; body?:
 /** Renders data once it exists. A failed refresh keeps showing what we already had. */
 export function Load<D>({ query, children }: { query: Pick<UseQueryResult<D>, 'data' | 'error' | 'refetch'>; children: (data: NonNullable<D>) => ReactNode }) {
   if (query.data !== undefined && query.data !== null) return <>{children(query.data as NonNullable<D>)}</>;
-  if (query.error) return <Empty title="This didn’t load" body={errorText(query.error)} action="Try again" onAction={() => void query.refetch()} />;
-  if (query.data === null) return <Empty title="Nothing here" body="It may have been removed." />;
+  if (query.error) return <Empty title="Le chargement a échoué" body={errorText(query.error)} action="Réessayer" onAction={() => void query.refetch()} />;
+  if (query.data === null) return <Empty title="Rien ici" body="Cet élément a peut-être été supprimé." />;
   return <Loading />;
 }
 
@@ -114,16 +115,16 @@ export function Avatar({ name, photo, size = 56, shape = 'round' }: { name: stri
   );
 }
 
-const STATUS: Record<Status, { label: string; c: 'gold' | 'sage' | 'burgundyText' | 'muted' }> = {
-  confirmed: { label: 'Confirmed', c: 'gold' },
-  completed: { label: 'Completed', c: 'sage' },
-  cancelled: { label: 'Cancelled', c: 'muted' },
-  no_show: { label: 'No-show', c: 'burgundyText' },
+const STATUS: Record<Status, { c: 'gold' | 'sage' | 'burgundyText' | 'muted' }> = {
+  confirmed: { c: 'gold' },
+  completed: { c: 'sage' },
+  cancelled: { c: 'muted' },
+  no_show: { c: 'burgundyText' },
 };
 export function StatusTag({ status }: { status: Status }) {
-  const { label, c } = STATUS[status];
+  const { c } = STATUS[status];
   return (
-    <View style={s.status}><View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: color[c] }} /><T v="label" c={c}>{label}</T></View>
+    <View style={s.status}><View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: color[c] }} /><T v="label" c={c}>{STATUSES[status]}</T></View>
   );
 }
 

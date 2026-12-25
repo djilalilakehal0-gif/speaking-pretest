@@ -9,7 +9,7 @@ import { Empty } from './bits';
 export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
   return (
     <View style={{ flex: 1, backgroundColor: color.ink, justifyContent: 'center', padding: 24 }}>
-      <Empty title="Something broke on this screen" body="Your bookings are safe. Reload to carry on." action="Reload" onAction={() => void retry()} />
+      <Empty title="Un problème est survenu sur cet écran" body="Vos rendez-vous sont en sécurité. Rechargez pour continuer." action="Recharger" onAction={() => void retry()} />
     </View>
   );
 }

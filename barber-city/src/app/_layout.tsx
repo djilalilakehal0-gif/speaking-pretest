@@ -8,13 +8,13 @@ import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Empty } from '@/components/bits';
 import { FeedbackProvider } from '@/components/feedback';
 import { queryClient } from '@/lib/api';
-import { isConfigured } from '@/lib/env';
+import { isConfigured, isShopApp } from '@/lib/env';
 import { LiveUpdates } from '@/lib/live';
 import { SessionProvider } from '@/lib/session';
 import { color } from '@/theme';
@@ -29,6 +29,7 @@ export default function RootLayout() {
   const [loaded, failed] = useFonts({ BodoniModa_500Medium, Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold });
   const ready = loaded || !!failed; // system fonts are better than no app
   useEffect(() => { if (ready) SplashScreen.hide(); }, [ready]);
+  useEffect(() => { if (Platform.OS === 'web') document.documentElement.lang = 'fr'; }, []);
   if (!ready) return null;
 
   return (
@@ -36,7 +37,7 @@ export default function RootLayout() {
       <StatusBar style="light" />
       {!isConfigured ? (
         <View style={{ flex: 1, backgroundColor: color.ink, justifyContent: 'center', padding: 24 }}>
-          <Empty title="Connect your database" body="Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY, then restart the app. The README has the steps." />
+          <Empty title="Connectez votre base de données" body="Renseignez EXPO_PUBLIC_SUPABASE_URL et EXPO_PUBLIC_SUPABASE_ANON_KEY, puis relancez l’application. Les étapes sont dans le README." />
         </View>
       ) : (
         <QueryClientProvider client={queryClient}>
@@ -46,10 +47,23 @@ export default function RootLayout() {
                 <LiveUpdates />
                 <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.ink } }}>
                   <Stack.Screen name="index" options={{ animation: 'none' }} />
-                  <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
-                  <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
-                  <Stack.Screen name="manage" options={{ animation: 'fade' }} />
-                  <Stack.Screen name="book/done" options={{ animation: 'fade', gestureEnabled: false }} />
+                  <Stack.Screen name="sign-in" options={{ animation: isShopApp ? 'fade' : 'default' }} />
+                  {/* Screens not named here (account, notifications, book/time) belong to both apps. */}
+                  <Stack.Protected guard={!isShopApp} redirectTo="/">
+                    <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
+                    <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+                    <Stack.Screen name="barber/[id]" />
+                    <Stack.Screen name="book/barber" />
+                    <Stack.Screen name="book/review" />
+                    <Stack.Screen name="book/done" options={{ animation: 'fade', gestureEnabled: false }} />
+                    <Stack.Screen name="booking/[id]" />
+                    <Stack.Screen name="children" />
+                    <Stack.Screen name="hours" />
+                  </Stack.Protected>
+                  <Stack.Protected guard={isShopApp} redirectTo="/">
+                    <Stack.Screen name="manage" options={{ animation: 'fade' }} />
+                    <Stack.Screen name="no-access" options={{ animation: 'fade' }} />
+                  </Stack.Protected>
                 </Stack>
               </FeedbackProvider>
             </ThemeProvider>

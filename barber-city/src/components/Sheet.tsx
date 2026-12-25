@@ -14,11 +14,11 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <KeyboardAvoidingView style={s.fill} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-        <Pressable style={s.fill} onPress={onClose} accessibilityLabel="Close" />
+        <Pressable style={s.fill} onPress={onClose} accessibilityLabel="Fermer" />
         <View style={[s.sheet, { paddingBottom: Math.max(insets.bottom, space.xl) }]} accessibilityViewIsModal>
           <View style={s.head}>
             <T v="section" style={{ flex: 1 }}>{title}</T>
-            <Press onPress={onClose} accessibilityLabel="Close" hitSlop={8} style={s.close}><X size={22} color={color.muted} /></Press>
+            <Press onPress={onClose} accessibilityLabel="Fermer" hitSlop={8} style={s.close}><X size={22} color={color.muted} /></Press>
           </View>
           {children}
         </View>

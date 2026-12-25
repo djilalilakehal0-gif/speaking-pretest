@@ -32,7 +32,7 @@ export default function ChooseTime() {
     if (!appointment) return router.push({ pathname: '/book/review', params: { service: serviceId, barber, at, promo } });
     move.mutate({ p_appointment: appointment, p_starts_at: at, p_barber: barber }, {
       onSuccess: (a) => {
-        toast(`Moved to ${whenInText(a.starts_at, tz)}.`);
+        toast(`Rendez-vous déplacé : ${whenInText(a.starts_at, tz)}.`);
         router.dismissTo(from === 'desk' ? `/manage/booking/${appointment}` : `/booking/${appointment}`);
       },
       onError: (e) => { setAt(null); toast(errorText(e)); },
@@ -43,17 +43,17 @@ export default function ChooseTime() {
     <Screen footer={
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg }}>
         <View style={{ flex: 1 }}>
-          <T v="strong">{at ? formatWhen(at, tz) : 'Choose a time'}</T>
+          <T v="strong">{at ? formatWhen(at, tz) : 'Choisissez une heure'}</T>
           <T v="small" c="muted">{service ? formatDuration(service.duration_minutes) : ' '}</T>
         </View>
-        <Button title={appointment ? 'Move booking' : 'Continue'} onPress={next} disabled={!at} busy={move.isPending} />
+        <Button title={appointment ? 'Déplacer le rendez-vous' : 'Continuer'} onPress={next} disabled={!at} busy={move.isPending} />
       </View>
     }>
-      <BookingHeader step={2} title={appointment ? 'Pick a new time' : 'When suits you?'} category={service?.category}
-        sub={old ? `Now ${whenInText(old.starts_at, tz)} with ${old.barber_name}` : [service?.name, chosen ? `with ${chosen.name}` : 'with the first barber free'].filter(Boolean).join(' ')} />
+      <BookingHeader step={2} title={appointment ? 'Choisissez un nouveau créneau' : 'Quand venez-vous ?'} category={service?.category}
+        sub={old ? `Actuellement ${whenInText(old.starts_at, tz)} avec ${old.barber_name}` : [service?.name, chosen ? `avec ${chosen.name}` : 'avec le premier barbier libre'].filter(Boolean).join(' ')} />
       {barbers.length > 1 && (
         <Wrap style={{ marginBottom: space.xl }}>
-          <Chip label="Anyone" on={!barber} onPress={() => { router.setParams({ barber: undefined }); setAt(null); }} />
+          <Chip label="Peu importe" on={!barber} onPress={() => { router.setParams({ barber: undefined }); setAt(null); }} />
           {barbers.map((b) => <Chip key={b.id} label={b.name.split(' ')[0]} on={b.id === barber} onPress={() => { router.setParams({ barber: b.id }); setAt(null); }} />)}
         </Wrap>
       )}

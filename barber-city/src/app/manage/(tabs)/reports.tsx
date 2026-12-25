@@ -17,7 +17,7 @@ import { errorText } from '@/lib/errors';
 import { CATEGORIES, METHODS } from '@/lib/labels';
 import { formatMoney } from '@/lib/money';
 import { shareCsv } from '@/lib/share-file';
-import { addMonths, formatDay, today } from '@/lib/time';
+import { capitalize, addMonths, formatDay, today } from '@/lib/time';
 import type { Category, PaymentMethod, Report } from '@/lib/types';
 import { color, space } from '@/theme';
 
@@ -34,63 +34,63 @@ export default function Reports() {
   const now = today(tz);
   const running = now >= period.from && now <= period.to;
   const before = {
-    day: `the ${formatDay(period.from, { weekday: 'long' })} before`, week: 'the week before', month: formatDay(addMonths(period.from, -1), { month: 'long' }),
-  }[period.span] + (running ? ' by this point' : '');
+    day: `le ${formatDay(period.from, { weekday: 'long' })} précédent`, week: 'la semaine précédente', month: formatDay(addMonths(period.from, -1), { month: 'long' }),
+  }[period.span] + (running ? ' à ce stade' : '');
 
   const download = async (r: Report) => {
     const amount = (n: number) => n / 100;
     try {
-      await shareCsv(`barber-city-${period.from}-to-${period.to}.csv`, toCsv([
-        ['Day', `Revenue (${currency})`, 'Appointments'], ...r.daily.map((d) => [d.day, amount(d.revenue), d.appointments]), [],
-        ['Barber', `Revenue (${currency})`], ...r.by_barber.map((x) => [x.label, amount(x.revenue)]), [],
-        ['Service', `Revenue (${currency})`], ...r.by_service.map((x) => [x.label, amount(x.revenue)]), [],
-        ['Paid by', `Revenue (${currency})`], ...named(r.by_method, METHODS).map((x) => [x.label, amount(x.revenue)]),
+      await shareCsv(`barber-city-${period.from}-au-${period.to}.csv`, toCsv([
+        ['Jour', `Chiffre d’affaires (${currency})`, 'Rendez-vous'], ...r.daily.map((d) => [d.day, amount(d.revenue), d.appointments]), [],
+        ['Barbier', `Chiffre d’affaires (${currency})`], ...r.by_barber.map((x) => [x.label, amount(x.revenue)]), [],
+        ['Prestation', `Chiffre d’affaires (${currency})`], ...r.by_service.map((x) => [x.label, amount(x.revenue)]), [],
+        ['Payé par', `Chiffre d’affaires (${currency})`], ...named(r.by_method, METHODS).map((x) => [x.label, amount(x.revenue)]),
       ]));
     } catch (e) { toast(errorText(e)); }
   };
 
   return (
-    <Screen tabs wide title="Reports" onRefresh={() => void report.refetch()} refreshing={report.isRefetching && !report.isPlaceholderData}
-      action={report.data && <Button title="Export" icon={Download} kind="outline" compact onPress={() => void download(report.data!)} />}>
+    <Screen tabs wide title="Rapports" onRefresh={() => void report.refetch()} refreshing={report.isRefetching && !report.isPlaceholderData}
+      action={report.data && <Button title="Exporter" icon={Download} kind="outline" compact onPress={() => void download(report.data!)} />}>
       <PeriodPicker value={period} onChange={setPeriod} tz={tz} />
       <Load query={report}>
         {(r) => {
           const finished = r.completed + r.no_show;
           return (
             <View style={{ opacity: report.isPlaceholderData ? 0.5 : 1 }}>
-              <T c="muted">Revenue</T>
+              <T c="muted">Chiffre d’affaires</T>
               <T v="hero" c="gold" style={{ fontSize: 56, lineHeight: 64 }} maxFontSizeMultiplier={1.1}>{money(r.revenue)}</T>
               <Delta now={r.revenue} before={r.revenue_before} versus={before} />
 
               {period.span !== 'day' && (
                 <Panel style={{ marginTop: space.xl }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    <T v="section" style={{ flex: 1 }}>Revenue by day</T>
-                    <Button title={table ? 'Show chart' : 'Show table'} kind="plain" compact onPress={() => setTable(!table)} />
+                    <T v="section" style={{ flex: 1 }}>Chiffre d’affaires par jour</T>
+                    <Button title={table ? 'Voir le graphique' : 'Voir le tableau'} kind="plain" compact onPress={() => setTable(!table)} />
                   </View>
-                  {table ? r.daily.map((d) => <Row key={d.day} title={formatDay(d.day)} sub={`${d.appointments} ${d.appointments === 1 ? 'appointment' : 'appointments'}`} right={money(d.revenue)} />) : (
-                    <Columns currency={currency} summary={`${r.daily.filter((d) => d.revenue > 0).length} days with takings`}
-                      bars={r.daily.map((d) => ({ key: d.day, value: d.revenue, label: period.span === 'week' ? formatDay(d.day, { weekday: 'short' }) : String(Number(d.day.slice(8))), full: `${formatDay(d.day)}, ${d.appointments} booked` }))} />
+                  {table ? r.daily.map((d) => <Row key={d.day} title={capitalize(formatDay(d.day))} sub={`${d.appointments} rendez-vous`} right={money(d.revenue)} />) : (
+                    <Columns currency={currency} summary={`Jours avec recettes : ${r.daily.filter((d) => d.revenue > 0).length}`}
+                      bars={r.daily.map((d) => ({ key: d.day, value: d.revenue, label: period.span === 'week' ? formatDay(d.day, { weekday: 'short' }) : String(Number(d.day.slice(8))), full: `${formatDay(d.day)}, ${d.appointments} rendez-vous` }))} />
                   )}
                 </Panel>
               )}
 
               <View style={s.facts}>
-                <Fact label="Average visit" value={money(r.average_ticket)} />
-                <Fact label="Completed" value={String(r.completed)} />
-                <Fact label="Cancelled" value={String(r.cancelled)} />
-                <Fact label="No-shows" value={String(r.no_show)} note={finished ? `${Math.round((r.no_show / finished) * 100)}% of visits` : undefined} />
-                <Fact label="New customers" value={String(r.new_customers)} />
-                <Fact label="Discounts given" value={money(r.discounts)} />
-                <Fact label="Refunded" value={money(r.refunds)} />
-                <Fact label="Still booked" value={String(r.confirmed)} />
+                <Fact label="Panier moyen" value={money(r.average_ticket)} />
+                <Fact label="Terminés" value={String(r.completed)} />
+                <Fact label="Annulés" value={String(r.cancelled)} />
+                <Fact label="Absences" value={String(r.no_show)} note={finished ? `${Math.round((r.no_show / finished) * 100)} % des visites` : undefined} />
+                <Fact label="Nouveaux clients" value={String(r.new_customers)} />
+                <Fact label="Réductions accordées" value={money(r.discounts)} />
+                <Fact label="Remboursé" value={money(r.refunds)} />
+                <Fact label="Encore à venir" value={String(r.confirmed)} />
               </View>
 
               <View style={wide && s.columns}>
-                <Section title="By barber" style={wide && s.half}><Ranking rows={r.by_barber} currency={currency} /></Section>
-                <Section title="By service" style={wide && s.half}><Ranking rows={r.by_service} currency={currency} /></Section>
-                <Section title="By payment" style={wide && s.half}><Ranking rows={named<PaymentMethod>(r.by_method, METHODS)} currency={currency} /></Section>
-                <Section title="Men and children" style={wide && s.half}><Ranking rows={named<Category>(r.by_category, CATEGORIES)} currency={currency} /></Section>
+                <Section title="Par barbier" style={wide && s.half}><Ranking rows={r.by_barber} currency={currency} /></Section>
+                <Section title="Par prestation" style={wide && s.half}><Ranking rows={r.by_service} currency={currency} /></Section>
+                <Section title="Par paiement" style={wide && s.half}><Ranking rows={named<PaymentMethod>(r.by_method, METHODS)} currency={currency} /></Section>
+                <Section title="Hommes et enfants" style={wide && s.half}><Ranking rows={named<Category>(r.by_category, CATEGORIES)} currency={currency} /></Section>
               </View>
             </View>
           );

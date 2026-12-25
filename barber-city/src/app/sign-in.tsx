@@ -10,12 +10,13 @@ import { Button } from '@/components/Button';
 import { FormInput } from '@/components/fields';
 import { T } from '@/components/Text';
 import { afterAuth } from '@/lib/after-auth';
+import { isShopApp } from '@/lib/env';
 import { errorText } from '@/lib/errors';
 import { email } from '@/lib/forms';
 import { supabase } from '@/lib/supabase';
 import { space } from '@/theme';
 
-const schema = z.object({ email, password: z.string().min(1, 'Enter your password.') });
+const schema = z.object({ email, password: z.string().min(1, 'Saisissez votre mot de passe.') });
 
 export default function SignIn() {
   const { next } = useLocalSearchParams<{ next?: string }>();
@@ -34,14 +35,15 @@ export default function SignIn() {
   });
 
   return (
-    <AuthFrame title="Welcome back" body="Sign in to see and change your bookings.">
-      <FormInput control={control} name="email" label="Email" keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="username" />
-      <FormInput control={control} name="password" label="Password" secureTextEntry autoCapitalize="none" autoComplete="current-password" textContentType="password" onSubmitEditing={() => void submit()} />
+    <AuthFrame back={!isShopApp} title={isShopApp ? 'Gérez votre salon' : 'Bon retour'}
+      body={isShopApp ? 'Connectez-vous à votre agenda, vos clients et vos recettes.' : 'Connectez-vous pour voir et modifier vos rendez-vous.'}>
+      <FormInput control={control} name="email" label="E-mail" keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="username" />
+      <FormInput control={control} name="password" label="Mot de passe" secureTextEntry autoCapitalize="none" autoComplete="current-password" textContentType="password" onSubmitEditing={() => void submit()} />
       {problem && <T c="burgundyText" accessibilityLiveRegion="assertive" style={{ marginBottom: space.lg }}>{problem}</T>}
       <View style={{ gap: space.sm }}>
-        <Button title="Sign in" onPress={() => void submit()} busy={formState.isSubmitting} />
-        <Button title="Forgot your password?" kind="plain" onPress={() => router.push('/forgot')} />
-        <Button title="Create an account" kind="outline" onPress={() => router.replace({ pathname: '/sign-up', params: { next } })} />
+        <Button title="Se connecter" onPress={() => void submit()} busy={formState.isSubmitting} />
+        <Button title="Mot de passe oublié ?" kind="plain" onPress={() => router.push('/forgot')} />
+        <Button title="Créer un compte" kind="outline" onPress={() => router.replace({ pathname: '/sign-up', params: { next } })} />
       </View>
     </AuthFrame>
   );

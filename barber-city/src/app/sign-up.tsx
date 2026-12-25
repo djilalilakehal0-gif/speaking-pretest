@@ -10,6 +10,7 @@ import { Button } from '@/components/Button';
 import { FormInput } from '@/components/fields';
 import { T } from '@/components/Text';
 import { afterAuth } from '@/lib/after-auth';
+import { isShopApp } from '@/lib/env';
 import { errorText } from '@/lib/errors';
 import { email, fullName, password, phone } from '@/lib/forms';
 import { supabase } from '@/lib/supabase';
@@ -35,15 +36,16 @@ export default function SignUp() {
   });
 
   return (
-    <AuthFrame title="Join Barber City" body="One account for you and your children.">
-      <FormInput control={control} name="full_name" label="Full name" autoComplete="name" textContentType="name" autoCapitalize="words" />
-      <FormInput control={control} name="phone" label="Phone" hint="So your barber can reach you about a booking." keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" />
-      <FormInput control={control} name="email" label="Email" keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="username" />
-      <FormInput control={control} name="password" label="Password" hint="At least 8 characters." secureTextEntry autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" />
+    <AuthFrame title={isShopApp ? 'Rejoignez l’équipe' : 'Rejoignez Barber City'}
+      body={isShopApp ? 'Créez votre compte, puis le gérant vous donne accès.' : 'Un seul compte pour vous et vos enfants.'}>
+      <FormInput control={control} name="full_name" label="Nom complet" autoComplete="name" textContentType="name" autoCapitalize="words" />
+      <FormInput control={control} name="phone" label="Téléphone" hint={isShopApp ? undefined : 'Pour que votre barbier puisse vous joindre au sujet d’un rendez-vous.'} keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" />
+      <FormInput control={control} name="email" label="E-mail" keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="username" />
+      <FormInput control={control} name="password" label="Mot de passe" hint="8 caractères minimum." secureTextEntry autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" />
       {problem && <T c="burgundyText" accessibilityLiveRegion="assertive" style={{ marginBottom: space.lg }}>{problem}</T>}
       <View style={{ gap: space.sm }}>
-        <Button title="Create account" onPress={() => void submit()} busy={formState.isSubmitting} />
-        <Button title="I already have an account" kind="plain" onPress={() => router.replace({ pathname: '/sign-in', params: { next } })} />
+        <Button title="Créer mon compte" onPress={() => void submit()} busy={formState.isSubmitting} />
+        <Button title="J’ai déjà un compte" kind="plain" onPress={() => router.replace({ pathname: '/sign-in', params: { next } })} />
       </View>
     </AuthFrame>
   );

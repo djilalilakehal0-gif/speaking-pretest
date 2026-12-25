@@ -50,7 +50,7 @@ export default function Review() {
 
   if (Number.isNaN(Date.parse(params.at))) return <Redirect href={{ pathname: '/book/time', params: { service: params.service } }} />;
   if (!service) {
-    return <Screen back>{services.isPending ? <Loading /> : <Empty title="This service has changed" body="Pick it again from the list." action="See services" onAction={() => router.dismissTo('/services')} />}</Screen>;
+    return <Screen back>{services.isPending ? <Loading /> : <Empty title="Cette prestation a changé" body="Sélectionnez-la de nouveau dans la liste." action="Voir les prestations" onAction={() => router.dismissTo('/services')} />}</Screen>;
   }
 
   const confirm = () => {
@@ -75,43 +75,43 @@ export default function Review() {
   return (
     <Screen footer={
       <View style={{ gap: space.sm }}>
-        <Button title={session ? 'Confirm booking' : 'Sign in to book'} onPress={confirm} busy={book.isPending} />
+        <Button title={session ? 'Confirmer le rendez-vous' : 'Se connecter pour réserver'} onPress={confirm} busy={book.isPending} />
         <T v="small" c="muted" center>
-          Pay at the shop. {shop && shop.cancel_window_hours > 0 ? `Free to change up to ${shop.cancel_window_hours} h before.` : 'Free to change until it starts.'}
+          Paiement au salon. {shop && shop.cancel_window_hours > 0 ? `Modifiable gratuitement jusqu’à ${shop.cancel_window_hours} h avant.` : 'Modifiable gratuitement jusqu’au début.'}
         </T>
       </View>
     }>
-      <BookingHeader step={3} title="Looks good?" category={service.category} />
+      <BookingHeader step={3} title="Tout est bon ?" category={service.category} />
       <View style={s.ticket}>
         <T c="gold">{formatDay(dayOf(params.at, tz), { weekday: 'long', day: 'numeric', month: 'long' })}</T>
         <T v="hero" style={{ fontSize: 56, lineHeight: 62 }}>{timeOf(params.at, tz)}</T>
         <View style={s.tear} />
         <Line label={service.name} value={formatMoney(service.price_cents, currency)} />
-        <T v="label" c="muted">{formatDuration(service.duration_minutes)} with {barber?.name ?? 'the first barber free'}</T>
+        <T v="label" c="muted">{formatDuration(service.duration_minutes)} avec {barber?.name ?? 'le premier barbier libre'}</T>
         {discount > 0 && <Line label={`Code ${quote.data!.code}`} value={`−${formatMoney(discount, currency)}`} gold />}
         <View style={s.tear} />
-        <Line label="To pay at the shop" value={formatMoney(service.price_cents - discount, currency)} strong />
+        <Line label="À payer au salon" value={formatMoney(service.price_cents - discount, currency)} strong />
       </View>
 
       {kids && session && (
-        <Section title="Who is it for?">
+        <Section title="C’est pour qui ?">
           <Wrap>
             {children.data?.map((c) => <Chip key={c.id} label={c.name} on={c.id === childId} onPress={() => { setChild(c.id); setChildMissing(false); }} />)}
-            <Chip label="Add a child" icon={Plus} on={false} onPress={() => router.push('/children')} />
+            <Chip label="Ajouter un enfant" icon={Plus} on={false} onPress={() => router.push('/children')} />
           </Wrap>
-          {childMissing && !childId && <T v="small" c="burgundyText" accessibilityLiveRegion="assertive" style={{ marginTop: space.sm }}>Choose which child this haircut is for.</T>}
+          {childMissing && !childId && <T v="small" c="burgundyText" accessibilityLiveRegion="assertive" style={{ marginTop: space.sm }}>Choisissez l’enfant concerné par cette coupe.</T>}
         </Section>
       )}
 
-      <Section title="Extras">
+      <Section title="Options">
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.sm }}>
           <View style={{ flex: 1 }}>
-            <Input label="Offer code" value={code} autoCapitalize="characters" autoCorrect={false} maxLength={20}
-              onChangeText={(v) => { setCode(v); quote.reset(); }} error={quote.error ? errorText(quote.error) : undefined} hint={quote.data ? `${quote.data.title}. Applied.` : undefined} />
+            <Input label="Code promo" value={code} autoCapitalize="characters" autoCorrect={false} maxLength={20}
+              onChangeText={(v) => { setCode(v); quote.reset(); }} error={quote.error ? errorText(quote.error) : undefined} hint={quote.data ? `${quote.data.title}. Code appliqué.` : undefined} />
           </View>
-          <Button title="Apply" kind="outline" busy={quote.isPending} disabled={!code.trim() || !!quote.data} onPress={() => check({ code, service: service.id })} style={{ marginTop: 26, minHeight: 52 }} />
+          <Button title="Appliquer" kind="outline" busy={quote.isPending} disabled={!code.trim() || !!quote.data} onPress={() => check({ code, service: service.id })} style={{ marginTop: 26, minHeight: 52 }} />
         </View>
-        <Input label="Note for your barber" value={note} onChangeText={setNote} multiline maxLength={500} hint="Optional." />
+        <Input label="Note pour votre barbier" value={note} onChangeText={setNote} multiline maxLength={500} hint="Facultatif." />
       </Section>
     </Screen>
   );

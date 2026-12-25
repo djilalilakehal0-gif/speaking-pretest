@@ -26,10 +26,10 @@ export function PeriodPicker({ value, onChange, tz }: { value: Period; onChange:
   const move = (n: number) => onChange(make(span, span === 'month' ? addMonths(from, n) : addDays(from, n * (span === 'week' ? 7 : 1))));
   const now = today(tz);
   const title = span === 'day' ? formatDay(from, { weekday: 'long', day: 'numeric', month: 'long' })
-    : span === 'week' ? `${formatDay(from, { day: 'numeric', month: 'short' })} to ${formatDay(to, { day: 'numeric', month: 'short', year: 'numeric' })}` : undefined;
+    : span === 'week' ? `${formatDay(from, { day: 'numeric', month: 'short' })} au ${formatDay(to, { day: 'numeric', month: 'short', year: 'numeric' })}` : undefined;
   return (
     <View style={{ gap: space.sm, marginBottom: space.lg }}>
-      <Segmented label="Period" value={span} options={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }]}
+      <Segmented label="Période" value={span} options={[{ value: 'day', label: 'Jour' }, { value: 'week', label: 'Semaine' }, { value: 'month', label: 'Mois' }]}
         onChange={(v) => onChange(make(v, now >= from && now <= to ? now : from))} />
       <MonthHead month={from} title={title} onMove={move} />
     </View>

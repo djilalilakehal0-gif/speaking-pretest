@@ -1,6 +1,6 @@
 // A "day" is a YYYY-MM-DD string in the shop's time zone, never the phone's: someone
 // booking from abroad must see the hour the barber will see.
-const LOCALE = 'en-GB';
+const LOCALE = 'fr-FR';
 const cache = new Map<string, Intl.DateTimeFormat>();
 
 function formatter(timeZone: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
@@ -56,24 +56,28 @@ export function zonedToIso(day: string, time: string, tz: string): string {
   return new Date(guess).toISOString();
 }
 
+export const capitalize = (text: string) => text.replace(/^./, (c) => c.toUpperCase());
+// French writes days and months in lower case. A full date or a month with its year is always a heading here.
+const standalone = (o: Intl.DateTimeFormatOptions, text: string) =>
+  (o.weekday === 'long' && o.day) || (o.month === 'long' && !o.day && o.year) ? capitalize(text) : text;
+
 export const formatDay = (day: string, options: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short' }) =>
-  formatter('UTC', options).format(noon(day)).replace(',', '');
+  standalone(options, formatter('UTC', options).format(noon(day)).replace(/(^|\s)1(?= \p{L})/u, '$11er'));
 
 export function relativeDay(day: string, tz: string): string {
   const diff = daysBetween(today(tz), day);
-  if (diff === 0) return 'Today';
-  if (diff === 1) return 'Tomorrow';
-  if (diff === -1) return 'Yesterday';
-  if (diff > 1 && diff < 7) return formatDay(day, { weekday: 'long' });
-  return formatDay(day);
+  if (diff === 0) return 'Aujourd’hui';
+  if (diff === 1) return 'Demain';
+  if (diff === -1) return 'Hier';
+  return capitalize(formatDay(day, diff > 1 && diff < 7 ? { weekday: 'long' } : undefined));
 }
 
 export function formatWhen(iso: string, tz: string): string {
-  return `${relativeDay(dayOf(iso, tz), tz)} at ${timeOf(iso, tz)}`;
+  return `${relativeDay(dayOf(iso, tz), tz)} à ${timeOf(iso, tz)}`;
 }
 
-/** The same, for the middle of a sentence: "until today at 10:15". */
-export const whenInText = (iso: string, tz: string) => formatWhen(iso, tz).replace(/^(Today|Tomorrow|Yesterday)/, (w) => w.toLowerCase());
+/** The same, for the middle of a sentence: "réservé demain à 10:15". */
+export const whenInText = (iso: string, tz: string) => formatWhen(iso, tz).replace(/^./, (c) => c.toLowerCase());
 
 export function formatDuration(minutes: number): string {
   if (minutes < 60) return `${minutes} min`;
@@ -81,7 +85,7 @@ export function formatDuration(minutes: number): string {
   return rest ? `${Math.floor(minutes / 60)} h ${rest} min` : `${minutes / 60} h`;
 }
 
-export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const;
+export const WEEKDAYS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'] as const;
 export const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0] as const;
 
 /** Six weeks at most, Monday first, with nulls for days outside the month. */

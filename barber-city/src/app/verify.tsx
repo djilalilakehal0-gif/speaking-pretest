@@ -39,17 +39,17 @@ export default function Verify() {
     const { error } = await supabase.auth.resend({ type: 'signup', email });
     if (error) return setProblem(errorText(error));
     setWait(WAIT);
-    toast('New code sent.');
+    toast('Nouveau code envoyé.');
   };
 
   return (
-    <AuthFrame title="Check your email" body={`If ${email} is new to Barber City, a 6-digit code is on its way. Already have an account? Go back and sign in.`}>
-      <Input label="6-digit code" value={code} error={problem} autoFocus keyboardType="number-pad" autoComplete="one-time-code" textContentType="oneTimeCode" maxLength={6}
+    <AuthFrame title="Consultez vos e-mails" body={`Si ${email} est nouveau chez Barber City, un code à 6 chiffres vient d’être envoyé. Vous avez déjà un compte ? Revenez en arrière et connectez-vous.`}>
+      <Input label="Code à 6 chiffres" value={code} error={problem} autoFocus keyboardType="number-pad" autoComplete="one-time-code" textContentType="oneTimeCode" maxLength={6}
         style={{ fontSize: 26, letterSpacing: 10 }}
         onChangeText={(v) => { const digits = v.replace(/\D/g, ''); setCode(digits); if (digits.length === 6 && !busy) void verify(digits); }} />
       <View style={{ gap: space.sm }}>
-        <Button title="Confirm email" onPress={() => void verify(code)} busy={busy} disabled={code.length !== 6} />
-        <Button title={wait > 0 ? `Send a new code in ${wait} s` : 'Send a new code'} kind="plain" disabled={wait > 0} onPress={() => void resend()} />
+        <Button title="Confirmer l’e-mail" onPress={() => void verify(code)} busy={busy} disabled={code.length !== 6} />
+        <Button title={wait > 0 ? `Envoyer un nouveau code dans ${wait} s` : 'Envoyer un nouveau code'} kind="plain" disabled={wait > 0} onPress={() => void resend()} />
       </View>
     </AuthFrame>
   );

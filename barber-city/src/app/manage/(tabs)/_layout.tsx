@@ -6,11 +6,11 @@ import { useSession } from '@/lib/session';
 import { color } from '@/theme';
 
 const ALL: Record<string, TabItem> = {
-  index: { title: 'Today', icon: LayoutDashboard },
-  calendar: { title: 'Calendar', icon: CalendarDays },
-  reports: { title: 'Reports', icon: ChartNoAxesColumn },
-  customers: { title: 'Customers', icon: UsersRound },
-  more: { title: 'More', icon: Menu },
+  index: { title: 'Aujourd’hui', icon: LayoutDashboard },
+  calendar: { title: 'Agenda', icon: CalendarDays },
+  reports: { title: 'Rapports', icon: ChartNoAxesColumn },
+  customers: { title: 'Clients', icon: UsersRound },
+  more: { title: 'Plus', icon: Menu },
 };
 const BARBER = { calendar: ALL.calendar, more: ALL.more };
 
@@ -19,14 +19,14 @@ export default function ManageTabs() {
   return (
     <Tabs tabBar={(props) => <TabBar {...props} items={isAdmin ? ALL : BARBER} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: color.ink } }}>
       <Tabs.Protected guard={isAdmin}>
-        <Tabs.Screen name="index" options={{ title: 'Today' }} />
+        <Tabs.Screen name="index" options={{ title: 'Aujourd’hui' }} />
       </Tabs.Protected>
-      <Tabs.Screen name="calendar" options={{ title: 'Calendar' }} />
+      <Tabs.Screen name="calendar" options={{ title: 'Agenda' }} />
       <Tabs.Protected guard={isAdmin}>
-        <Tabs.Screen name="reports" options={{ title: 'Reports' }} />
-        <Tabs.Screen name="customers" options={{ title: 'Customers' }} />
+        <Tabs.Screen name="reports" options={{ title: 'Rapports' }} />
+        <Tabs.Screen name="customers" options={{ title: 'Clients' }} />
       </Tabs.Protected>
-      <Tabs.Screen name="more" options={{ title: 'More' }} />
+      <Tabs.Screen name="more" options={{ title: 'Plus' }} />
     </Tabs>
   );
 }

@@ -2,32 +2,39 @@ import type { ExpoConfig } from 'expo/config';
 
 const projectId = process.env.EAS_PROJECT_ID;
 
+// One codebase, two apps. The shop app is built with EXPO_PUBLIC_APP=shop.
+const variant = process.env.EXPO_PUBLIC_APP || 'customer';
+if (variant !== 'customer' && variant !== 'shop') throw new Error(`EXPO_PUBLIC_APP must be "customer" or "shop", not "${variant}".`);
+const app = variant === 'shop'
+  ? { name: 'Barber City Manager', scheme: 'barbercitymanager', id: 'com.barbercity.manager', icon: './assets/icon-shop.png', favicon: './assets/favicon-shop.png', iconBackground: '#5C1622' }
+  : { name: 'Barber City', scheme: 'barbercity', id: 'com.barbercity.app', icon: './assets/icon.png', favicon: './assets/favicon.png', iconBackground: '#080808' };
+
 const config: ExpoConfig = {
-  name: 'Barber City',
+  name: app.name,
   slug: 'barber-city',
-  scheme: 'barbercity',
+  scheme: app.scheme,
   version: '1.0.0',
   orientation: 'default',
-  icon: './assets/icon.png',
+  icon: app.icon,
   userInterfaceStyle: 'dark',
   backgroundColor: '#080808',
   ios: {
-    bundleIdentifier: 'com.barbercity.app',
+    bundleIdentifier: app.id,
     supportsTablet: true,
     infoPlist: { ITSAppUsesNonExemptEncryption: false },
   },
   android: {
-    package: 'com.barbercity.app',
+    package: app.id,
     versionCode: Number(process.env.ANDROID_VERSION_CODE ?? 1),
     adaptiveIcon: {
-      backgroundColor: '#080808',
+      backgroundColor: app.iconBackground,
       foregroundImage: './assets/adaptive-foreground.png',
       monochromeImage: './assets/adaptive-monochrome.png',
     },
     // FCM credentials for push. Optional: the app builds and runs without them.
     googleServicesFile: process.env.GOOGLE_SERVICES_JSON,
   },
-  web: { bundler: 'metro', output: 'single', favicon: './assets/favicon.png' },
+  web: { bundler: 'metro', output: 'single', favicon: app.favicon },
   plugins: [
     'expo-router',
     'expo-font',
@@ -38,7 +45,7 @@ const config: ExpoConfig = {
     ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 190, backgroundColor: '#080808' }],
     ['expo-notifications', { icon: './assets/notification-icon.png', color: '#D2AE62', defaultChannel: 'bookings' }],
     ['expo-image-picker', {
-      photosPermission: 'Barber City uses the photo you pick as a barber’s portrait.',
+      photosPermission: 'Barber City utilise la photo choisie comme portrait du barbier.',
       cameraPermission: false,
       microphonePermission: false,
     }],

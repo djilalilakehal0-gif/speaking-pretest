@@ -1,7 +1,8 @@
-name: Build Barber City Android APK
+name: Build Barber City Android APKs
 
-# Tests Barber City (barber-city/, Expo) and builds it for Android.
-# On main it publishes BarberCity.apk to GitHub Releases (tag barber-city-1.N).
+# Tests Barber City (barber-city/, Expo) and builds its two Android apps from one codebase:
+# BarberCity.apk for customers and BarberCityManager.apk for the shop.
+# On main it publishes both to GitHub Releases (tag barber-city-1.N).
 
 on:
   push:
@@ -40,14 +41,15 @@ jobs:
         run: npx supabase start -x studio,logflare,vector,imgproxy,supavisor,postgres-meta
       - name: Booking rules and permissions
         run: npm run test:db
-      - name: Build the app for the browser
+      - name: Build both apps for the browser
         run: |
           npx supabase status -o json > /tmp/supabase.json
           export EXPO_PUBLIC_SUPABASE_URL=$(jq -r .API_URL /tmp/supabase.json)
           export EXPO_PUBLIC_SUPABASE_ANON_KEY=$(jq -r .ANON_KEY /tmp/supabase.json)
           npm run build:web
+          npm run build:web:shop
       - run: npx playwright install --with-deps chromium
-      - name: The app from end to end
+      - name: The apps from end to end
         run: |
           npm run db:reset
           npm run db:demo
@@ -57,9 +59,13 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    permissions:
-      contents: write   # needed to publish the APK to GitHub Releases
+    strategy:
+      matrix:
+        include:
+          - { app: customer, apk: BarberCity }
+          - { app: shop, apk: BarberCityManager }
     env:
+      EXPO_PUBLIC_APP: ${{ matrix.app }}
       # The live backend. Both values are public: they ship inside every copy of the app, and
       # row-level security decides what they can reach. Repository variables override them.
       EXPO_PUBLIC_SUPABASE_URL: ${{ vars.BARBER_CITY_SUPABASE_URL || 'https://nngtamfvsvbdqpaghzhh.supabase.co' }}
@@ -119,15 +125,37 @@ jobs:
             -Pandroid.injected.signing.store.password="$KS_PASS" \
             -Pandroid.injected.signing.key.alias=speakingpretest \
             -Pandroid.injected.signing.key.password="$KS_PASS"
-          cp app/build/outputs/apk/release/app-release.apk ../BarberCity.apk
+          cp app/build/outputs/apk/release/app-release.apk ../${{ matrix.apk }}.apk
 
-      - name: Publish to GitHub Releases
+      - uses: actions/upload-artifact@v4
         if: env.RELEASE == 'true'
+        with:
+          name: ${{ matrix.apk }}
+          path: barber-city/${{ matrix.apk }}.apk
+          retention-days: 3
+
+  publish:   # both apps or neither, so a release never holds only half the pair
+    needs: android
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # needed to publish to GitHub Releases
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: barber-city
+          merge-multiple: true
+      - name: Publish to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: barber-city-1.${{ github.run_number }}
           name: Barber City 1.${{ github.run_number }}
           make_latest: false   # the Speaking Pre-Test APK stays the "latest" download
-          files: barber-city/BarberCity.apk
+          fail_on_unmatched_files: true
+          files: |
+            barber-city/BarberCity.apk
+            barber-city/BarberCityManager.apk
           body: |
-            Barber City for Android: download BarberCity.apk on an Android phone and tap Install.
+            Barber City for Android. Download on the phone and tap Install.
+            - **BarberCity.apk**: for customers, to book for themselves and their children.
+            - **BarberCityManager.apk**: for the owner and the barbers.

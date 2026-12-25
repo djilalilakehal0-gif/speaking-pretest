@@ -10,9 +10,9 @@ import { T } from './Text';
 export function MonthHead({ month, onMove, title }: { month: string; onMove: (n: number) => void; title?: string }) {
   return (
     <View style={s.head}>
-      <Press onPress={() => onMove(-1)} accessibilityLabel="Earlier" style={s.arrow}><ChevronLeft size={22} color={color.white} /></Press>
+      <Press onPress={() => onMove(-1)} accessibilityLabel="Précédent" style={s.arrow}><ChevronLeft size={22} color={color.white} /></Press>
       <T v="heading" center style={{ flex: 1 }}>{title ?? formatDay(month, { month: 'long', year: 'numeric' })}</T>
-      <Press onPress={() => onMove(1)} accessibilityLabel="Later" style={s.arrow}><ChevronRight size={22} color={color.white} /></Press>
+      <Press onPress={() => onMove(1)} accessibilityLabel="Suivant" style={s.arrow}><ChevronRight size={22} color={color.white} /></Press>
     </View>
   );
 }
@@ -23,7 +23,7 @@ export function MonthGrid({ month, selected, today, min, counts, onPick }: {
   const cells = monthGrid(month);
   return (
     <View>
-      <View style={s.week}>{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => <T key={d} v="small" c="faint" center style={{ flex: 1 }}>{d}</T>)}</View>
+      <View style={s.week}>{['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map((d) => <T key={d} v="small" c="faint" center style={{ flex: 1 }}>{d}</T>)}</View>
       {Array.from({ length: cells.length / 7 }, (_, w) => (
         <View key={w} style={s.week}>
           {cells.slice(w * 7, w * 7 + 7).map((day, i) => {
@@ -33,7 +33,7 @@ export function MonthGrid({ month, selected, today, min, counts, onPick }: {
             const n = counts?.[day] ?? 0;
             return (
               <Press key={i} disabled={off} onPress={() => onPick(day)} accessibilityState={{ selected: on, disabled: off }}
-                accessibilityLabel={`${formatDay(day, { weekday: 'long', day: 'numeric', month: 'long' })}${counts ? `, ${n} ${n === 1 ? 'booking' : 'bookings'}` : ''}`}
+                accessibilityLabel={`${formatDay(day, { weekday: 'long', day: 'numeric', month: 'long' })}${counts ? `, ${n} rendez-vous` : ''}`}
                 style={[s.cell, on && s.on, day === today && !on && s.today, off && { opacity: 0.3 }]}>
                 <T v="label" c={on ? 'onGold' : 'white'}>{Number(day.slice(8))}</T>
                 {counts && <T v="small" c={on ? 'onGold' : 'gold'} style={{ fontSize: 11.5, lineHeight: 14 }} maxFontSizeMultiplier={1.2}>{n || ' '}</T>}

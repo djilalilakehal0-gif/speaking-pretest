@@ -26,45 +26,45 @@ export default function Booking() {
   const now = useNow();
 
   return (
-    <Screen back title="Your booking" onRefresh={() => void booking.refetch()} refreshing={booking.isRefetching}>
+    <Screen back title="Votre rendez-vous" onRefresh={() => void booking.refetch()} refreshing={booking.isRefetching}>
       <Load query={booking}>
         {(a) => {
           const deadline = new Date(+new Date(a.starts_at) - (shop?.cancel_window_hours ?? 0) * 36e5);
           const open = a.status === 'confirmed';
           const changeable = open && deadline > now;
           const drop = async () => {
-            if (!(await confirm({ title: 'Cancel this booking?', body: `${a.service_name}, ${whenInText(a.starts_at, tz)}. Your time goes back to other customers.`, yes: 'Cancel booking', no: 'Keep it', danger: true }))) return;
-            cancel.mutate({ id: a.id }, { onSuccess: () => toast('Booking cancelled.'), onError: (e) => toast(errorText(e)) });
+            if (!(await confirm({ title: 'Annuler ce rendez-vous ?', body: `${a.service_name}, ${whenInText(a.starts_at, tz)}. Votre créneau sera proposé à d’autres clients.`, yes: 'Annuler le rendez-vous', no: 'Conserver', danger: true }))) return;
+            cancel.mutate({ id: a.id }, { onSuccess: () => toast('Rendez-vous annulé.'), onError: (e) => toast(errorText(e)) });
           };
           return (
             <>
               <StatusTag status={a.status} />
               <T v="hero" style={{ marginTop: space.sm }}>{formatDay(dayOf(a.starts_at, tz), { weekday: 'long', day: 'numeric', month: 'long' })}</T>
-              <T v="title" c="gold">{timeOf(a.starts_at, tz)} to {timeOf(a.ends_at, tz)}</T>
+              <T v="title" c="gold">{timeOf(a.starts_at, tz)} à {timeOf(a.ends_at, tz)}</T>
               <Panel style={{ marginTop: space.xl, paddingVertical: space.xs }}>
-                <Row title={a.service_name} sub={a.child_name ? `For ${a.child_name}` : undefined} right={formatMoney(a.price_cents, currency)} />
-                <Row title="Barber" right={a.barber_name} />
-                {a.discount_cents > 0 && <Row title="Discount" right={`−${formatMoney(a.discount_cents, currency)}`} />}
-                <Row title={a.paid_cents >= a.total_cents && a.total_cents > 0 ? 'Paid' : 'To pay at the shop'} right={formatMoney(a.paid_cents >= a.total_cents ? a.total_cents : a.total_cents - a.paid_cents, currency)} />
-                <Row title="Reference" right={a.reference} />
-                {a.note && <Row title="Your note" sub={a.note} />}
+                <Row title={a.service_name} sub={a.child_name ? `Pour ${a.child_name}` : undefined} right={formatMoney(a.price_cents, currency)} />
+                <Row title="Barbier" right={a.barber_name} />
+                {a.discount_cents > 0 && <Row title="Réduction" right={`−${formatMoney(a.discount_cents, currency)}`} />}
+                <Row title={a.paid_cents >= a.total_cents && a.total_cents > 0 ? 'Payé' : 'À payer au salon'} right={formatMoney(a.paid_cents >= a.total_cents ? a.total_cents : a.total_cents - a.paid_cents, currency)} />
+                <Row title="Référence" right={a.reference} />
+                {a.note && <Row title="Votre note" sub={a.note} />}
               </Panel>
               <View style={{ gap: space.sm, marginTop: space.xl }}>
                 {changeable && (
                   <>
-                    <Button title="Change time or barber" onPress={() => router.push({ pathname: '/book/time', params: { service: a.service_id, barber: a.barber_id, appointment: a.id } })} />
-                    <Button title="Cancel booking" kind="danger" onPress={() => void drop()} busy={cancel.isPending} />
-                    <T v="small" c="muted" center>You can change or cancel until {whenInText(deadline.toISOString(), tz)}.</T>
+                    <Button title="Changer l’heure ou le barbier" onPress={() => router.push({ pathname: '/book/time', params: { service: a.service_id, barber: a.barber_id, appointment: a.id } })} />
+                    <Button title="Annuler le rendez-vous" kind="danger" onPress={() => void drop()} busy={cancel.isPending} />
+                    <T v="small" c="muted" center>Modification ou annulation possible avant : {whenInText(deadline.toISOString(), tz)}.</T>
                   </>
                 )}
                 {open && !changeable && (
                   <>
-                    <T c="muted">It’s too close to your appointment to change it in the app.{shop?.phone ? '' : ' Get in touch with the shop.'}</T>
-                    {shop?.phone && <Button title={`Call ${shop.phone}`} icon={Phone} kind="outline" onPress={() => void Linking.openURL(`tel:${shop.phone!.replace(/[^+\d]/g, '')}`)} />}
+                    <T c="muted">Votre rendez-vous est trop proche pour être modifié dans l’application.{shop?.phone ? '' : ' Contactez le salon.'}</T>
+                    {shop?.phone && <Button title={`Appeler le ${shop.phone}`} icon={Phone} kind="outline" onPress={() => void Linking.openURL(`tel:${shop.phone!.replace(/[^+\d]/g, '')}`)} />}
                   </>
                 )}
                 {!open && services?.some((v) => v.id === a.service_id && v.active) && (
-                  <Button title="Book this again" onPress={() => router.push({ pathname: '/book/time', params: { service: a.service_id, barber: a.barber_id } })} />
+                  <Button title="Réserver à nouveau" onPress={() => router.push({ pathname: '/book/time', params: { service: a.service_id, barber: a.barber_id } })} />
                 )}
               </View>
             </>

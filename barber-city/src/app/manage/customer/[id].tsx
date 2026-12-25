@@ -13,7 +13,7 @@ import { Sheet } from '@/components/Sheet';
 import { T } from '@/components/Text';
 import { barbersQuery, customerQuery, useSetRole, useShop } from '@/lib/api';
 import { errorText } from '@/lib/errors';
-import { ROLES } from '@/lib/labels';
+import { STATUSES, ROLES } from '@/lib/labels';
 import { formatMoney } from '@/lib/money';
 import { dayOf, formatDay, timeOf } from '@/lib/time';
 import type { Customer, Role } from '@/lib/types';
@@ -31,26 +31,26 @@ export default function CustomerRecord() {
           <>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg }}>
               <Avatar name={c.full_name} size={76} />
-              <View style={{ flex: 1 }}><T v="title">{c.full_name || 'No name yet'}</T><T c="muted">Joined {formatDay(dayOf(c.created_at, tz), { day: 'numeric', month: 'long', year: 'numeric' })}</T></View>
+              <View style={{ flex: 1 }}><T v="title">{c.full_name || 'Sans nom'}</T><T c="muted">Inscription : {formatDay(dayOf(c.created_at, tz), { day: 'numeric', month: 'long', year: 'numeric' })}</T></View>
             </View>
             <View style={{ flexDirection: 'row', marginTop: space.xl }}>
-              {[['Visits', c.visits], ['Spent', formatMoney(c.spent_cents, currency)], ['No-shows', c.no_shows]].map(([k, v]) => (
+              {[['Visites', c.visits], ['Dépensé', formatMoney(c.spent_cents, currency)], ['Absences', c.no_shows]].map(([k, v]) => (
                 <View key={k} style={{ flex: 1 }}><T v="small" c="muted">{k}</T><T v="title">{v}</T></View>
               ))}
             </View>
-            <Button title="Book for this customer" icon={CalendarPlus} onPress={() => router.push({ pathname: '/manage/new-booking', params: { customer: c.id } })} style={{ marginTop: space.xl, marginBottom: space.md }} />
-            {c.phone && <Row icon={Phone} title={c.phone} sub="Call" onPress={() => void Linking.openURL(`tel:${c.phone!.replace(/[^+\d]/g, '')}`)} />}
-            <Row icon={Mail} title={c.email} sub="Write an email" onPress={() => void Linking.openURL(`mailto:${c.email}`)} />
-            <Section title="Access">
-              <Row title={ROLES[c.role]} sub={{ customer: 'Books and manages their own visits', barber: 'Sees their own calendar and takes payments', admin: 'Runs the whole shop' }[c.role]} onPress={() => setAccess(true)} />
+            <Button title="Réserver pour ce client" icon={CalendarPlus} onPress={() => router.push({ pathname: '/manage/new-booking', params: { customer: c.id } })} style={{ marginTop: space.xl, marginBottom: space.md }} />
+            {c.phone && <Row icon={Phone} title={c.phone} sub="Appeler" onPress={() => void Linking.openURL(`tel:${c.phone!.replace(/[^+\d]/g, '')}`)} />}
+            <Row icon={Mail} title={c.email} sub="Écrire un e-mail" onPress={() => void Linking.openURL(`mailto:${c.email}`)} />
+            <Section title="Accès">
+              <Row title={ROLES[c.role]} sub={{ customer: 'Réserve et gère ses propres rendez-vous', barber: 'Voit son agenda et encaisse les paiements', admin: 'Gère tout le salon' }[c.role]} onPress={() => setAccess(true)} />
             </Section>
-            <Section title="Visits">
+            <Section title="Visites">
               {visits.length ? visits.map((a) => (
                 <Row key={a.id} title={a.service_name} right={formatMoney(a.total_cents, currency)} onPress={() => router.push(`/manage/booking/${a.id}`)}
-                  sub={`${formatDay(dayOf(a.starts_at, tz), { day: 'numeric', month: 'short', year: 'numeric' })} at ${timeOf(a.starts_at, tz)}, ${a.barber_name}${a.status === 'completed' ? '' : `, ${a.status.replace('_', '-')}`}`} />
-              )) : <T c="muted">No bookings yet.</T>}
+                  sub={`${formatDay(dayOf(a.starts_at, tz), { day: 'numeric', month: 'short', year: 'numeric' })} à ${timeOf(a.starts_at, tz)}, ${a.barber_name}${a.status === 'completed' ? '' : `, ${STATUSES[a.status].toLowerCase()}`}`} />
+              )) : <T c="muted">Aucun rendez-vous pour l’instant.</T>}
             </Section>
-            <Sheet open={access} onClose={() => setAccess(false)} title="Change access">
+            <Sheet open={access} onClose={() => setAccess(false)} title="Modifier l’accès">
               {access && <AccessForm customer={c} onDone={() => setAccess(false)} />}
             </Sheet>
           </>
@@ -70,11 +70,11 @@ function AccessForm({ customer, onDone }: { customer: Customer; onDone: () => vo
     <View>
       <Wrap style={{ marginBottom: space.xl }}>{(Object.keys(ROLES) as Role[]).map((r) => <Chip key={r} label={ROLES[r]} on={r === role} onPress={() => pick(r)} />)}</Wrap>
       {role !== 'customer' && (
-        <Select label="Barber profile" hint={role === 'admin' ? 'Only if they also cut hair.' : 'Whose calendar this account opens.'} value={barber} onChange={(v) => setBarber(v || null)}
-          options={[...(role === 'admin' ? [{ value: '', label: 'None' }] : []), ...barbers.map((b) => ({ value: b.id, label: b.name, sub: b.title }))]} />
+        <Select label="Fiche barbier" hint={role === 'admin' ? 'Seulement s’il coiffe aussi.' : 'L’agenda que ce compte ouvrira.'} value={barber} onChange={(v) => setBarber(v || null)}
+          options={[...(role === 'admin' ? [{ value: '', label: 'Aucune' }] : []), ...barbers.map((b) => ({ value: b.id, label: b.name, sub: b.title }))]} />
       )}
-      <Button title="Save access" busy={setRole.isPending} disabled={role === 'barber' && !barber}
-        onPress={() => setRole.mutate({ user: customer.id, role, barber: role === 'customer' ? undefined : barber ?? undefined }, { onSuccess: () => { toast('Access changed.'); onDone(); }, onError: (e) => { toast(errorText(e)); onDone(); } })} />
+      <Button title="Enregistrer l’accès" busy={setRole.isPending} disabled={role === 'barber' && !barber}
+        onPress={() => setRole.mutate({ user: customer.id, role, barber: role === 'customer' ? undefined : barber ?? undefined }, { onSuccess: () => { toast('Accès modifié.'); onDone(); }, onError: (e) => { toast(errorText(e)); onDone(); } })} />
     </View>
   );
 }
