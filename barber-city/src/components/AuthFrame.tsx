@@ -6,6 +6,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { color, space } from '@/theme';
 
+import { Logo } from './Logo';
 import { Screen } from './Screen';
 import { T } from './Text';
 
@@ -17,7 +18,8 @@ export function AuthFrame({ title, body, children }: { title: string; body: stri
         <LinearGradient colors={['rgba(8,8,8,0.25)', 'rgba(8,8,8,0.55)', color.ink]} style={StyleSheet.absoluteFill} />
       </View>
       <Screen back>
-        <View style={{ marginTop: 120, marginBottom: space.xl, gap: space.sm }}>
+        <View style={{ marginTop: space.sm, marginBottom: space.xl, gap: space.sm }}>
+          <Logo size={112} />
           <T v="hero">{title}</T>
           <T c="muted">{body}</T>
         </View>
