@@ -1,5 +1,5 @@
 // Drives both apps, built for the web, against the local Supabase with the demo data loaded:
-//   npm run db:reset && npm run db:demo && npm run build:web && npm run build:web:shop && npm run test:e2e
+//   npm run db:reset && npm run db:demo && npm run build:web && npm run build:web:shop && npm run build:pages && npm run test:e2e
 import type { Server } from 'node:http';
 
 import { chromium, type Browser, type Page } from 'playwright';

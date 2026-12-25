@@ -48,6 +48,7 @@ jobs:
           export EXPO_PUBLIC_SUPABASE_ANON_KEY=$(jq -r .ANON_KEY /tmp/supabase.json)
           npm run build:web
           npm run build:web:shop
+          npm run build:pages
       - run: npx playwright install --with-deps chromium
       - name: The apps from end to end
         run: |

@@ -60,6 +60,7 @@
     "web": "expo start --web",
     "build:web": "expo export --platform web --clear",
     "build:web:shop": "EXPO_PUBLIC_APP=shop expo export --platform web --clear --output-dir dist-shop",
+    "build:pages": "node scripts/build-pages.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run tests/lib.test.ts",

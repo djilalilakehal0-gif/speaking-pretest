@@ -14,3 +14,16 @@ export const serve = (port, folder) => new Promise((ready) => {
     createReadStream(file).pipe(res);
   }).listen(port, () => ready(server));
 });
+
+/** The way GitHub Pages does it: files, folder indexes, and one 404 page. */
+export const servePages = (port, folder, base) => new Promise((ready) => {
+  const root = fileURLToPath(new URL(`../${folder}/`, import.meta.url));
+  const server = createServer((req, res) => {
+    const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    let file = join(root, normalize(path.slice(base.length)));
+    if (file.endsWith('/')) file += 'index.html';
+    const found = path.startsWith(`${base}/`) && file.startsWith(root) && existsSync(file) && statSync(file).isFile();
+    res.writeHead(found ? 200 : 404, { 'content-type': types[extname(found ? file : '404.html')] ?? 'application/octet-stream' });
+    createReadStream(found ? file : join(root, '404.html')).pipe(res);
+  }).listen(port, () => ready(server));
+});

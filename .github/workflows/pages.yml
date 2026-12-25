@@ -162,6 +162,22 @@ jobs:
           sed -i '0,/lang=""/s//lang="en"/' _site/portfolio/index.html
           cat _site/portfolio/ar/index.html
 
+      - uses: actions/setup-node@v4   # Expo needs a newer Node than the sites above
+        with:
+          node-version: 22
+
+      - name: Build and add the two Barber City apps (iPhone)
+        # Served at /speaking-pretest/barber-city/ and /speaking-pretest/barber-city-manager/, with the 404 page that
+        # brings their inner addresses back to the app. Both values are public; see build-barber-city-apk.yml.
+        env:
+          EXPO_NO_TELEMETRY: 1
+          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.BARBER_CITY_SUPABASE_URL || 'https://nngtamfvsvbdqpaghzhh.supabase.co' }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.BARBER_CITY_SUPABASE_ANON_KEY || 'sb_publishable_4OdhStmgqZRJMnjt-o1qOA__xaloj4V' }}
+        run: |
+          cd barber-city
+          npm ci
+          npm run build:pages -- "$GITHUB_WORKSPACE/_site"
+
       - name: Add the speech-recognition model (Whisper tiny)
         run: |
           mkdir -p /tmp/m && cd /tmp/m

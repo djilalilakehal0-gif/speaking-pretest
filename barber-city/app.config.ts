@@ -50,7 +50,8 @@ const config: ExpoConfig = {
       microphonePermission: false,
     }],
   ],
-  experiments: { typedRoutes: true },
+  // The web version sits in a folder of a larger site (scripts/build-pages.mjs).
+  experiments: { typedRoutes: true, baseUrl: process.env.WEB_BASE_URL },
   extra: { eas: projectId ? { projectId } : {} },
 };
 
