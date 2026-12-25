@@ -48,24 +48,24 @@ export default function Home() {
               <View aria-hidden><Logo size={52} /></View>
               <Wordmark />
             </View>
-            <Press onPress={() => router.push('/notifications')} accessibilityLabel={unread ? `Notifications, ${unread} unread` : 'Notifications'}>
+            <Press onPress={() => router.push('/notifications')} accessibilityLabel={unread ? `Notifications, ${unread} non lues` : 'Notifications'}>
               <Glass style={s.bell}><View><Bell size={20} color={color.white} /></View>{unread > 0 && <View style={s.dot} />}</Glass>
             </Press>
           </View>
           <View style={{ flex: 1, justifyContent: 'flex-end', gap: space.xs }}>
             {upcoming ? (
               <>
-                <T c="goldPale">Your next visit</T>
+                <T c="goldPale">Votre prochain rendez-vous</T>
                 <T v="hero">{formatWhen(upcoming.starts_at, tz)}</T>
-                <T c="white" style={{ marginBottom: space.lg }}>{upcoming.service_name}{upcoming.child_name ? ` for ${upcoming.child_name}` : ''} with {upcoming.barber_name}</T>
-                <Button title="View booking" onPress={() => router.push(`/booking/${upcoming.id}`)} />
+                <T c="white" style={{ marginBottom: space.lg }}>{upcoming.service_name}{upcoming.child_name ? ` pour ${upcoming.child_name}` : ''} avec {upcoming.barber_name}</T>
+                <Button title="Voir le rendez-vous" onPress={() => router.push(`/booking/${upcoming.id}`)} />
               </>
             ) : (
               <>
-                <T c="goldPale">{free.data ? 'Next free chair' : 'Barber City'}</T>
-                <T v="hero">{free.data ? formatWhen(free.data.starts_at, tz) : 'Take a seat'}</T>
-                <T style={{ marginBottom: space.lg }}>{free.data && flagship ? `For a ${flagship.name} with the first barber free.` : 'Choose a service and see every free time.'}</T>
-                <Button title={free.data ? 'Take this time' : 'Book a haircut'} onPress={() => (free.data && flagship
+                <T c="goldPale">{free.data ? 'Prochain fauteuil libre' : 'Barber City'}</T>
+                <T v="hero">{free.data ? formatWhen(free.data.starts_at, tz) : 'Prenez place'}</T>
+                <T style={{ marginBottom: space.lg }}>{free.data && flagship ? `${flagship.name}, avec le premier barbier libre.` : 'Choisissez une prestation et voyez tous les créneaux libres.'}</T>
+                <Button title={free.data ? 'Prendre ce créneau' : 'Réserver une coupe'} onPress={() => (free.data && flagship
                   ? router.push({ pathname: '/book/review', params: { service: flagship.id, at: free.data.starts_at } })
                   : router.push('/services'))} />
               </>
@@ -76,21 +76,21 @@ export default function Home() {
 
       <View style={s.column}>
         <View style={s.doors}>
-          <Press style={s.door} onPress={() => router.push({ pathname: '/services', params: { category: 'men' } })} accessibilityLabel="Men’s haircuts">
+          <Press style={s.door} onPress={() => router.push({ pathname: '/services', params: { category: 'men' } })} accessibilityLabel="Coupes homme">
             <Image source={fade} style={StyleSheet.absoluteFill} contentFit="cover" />
             <LinearGradient colors={['rgba(8,8,8,0)', 'rgba(8,8,8,0.9)']} style={StyleSheet.absoluteFill} />
-            <T v="section">Men</T>
-            <T v="small" c="muted">Cuts, fades and shaves</T>
+            <T v="section">Hommes</T>
+            <T v="small" c="muted">Coupes, dégradés et rasages</T>
           </Press>
-          <Press style={[s.door, { backgroundColor: '#12202E' }]} onPress={() => router.push({ pathname: '/services', params: { category: 'children' } })} accessibilityLabel="Children’s haircuts">
+          <Press style={[s.door, { backgroundColor: '#12202E' }]} onPress={() => router.push({ pathname: '/services', params: { category: 'children' } })} accessibilityLabel="Coupes enfant">
             <View style={{ position: 'absolute', top: space.lg, left: 0, right: 0, alignItems: 'center' }}><Skyline height={104} scheme="kids" /></View>
-            <T v="section">Children</T>
-            <T v="small" style={{ color: color.kids }}>Gentle cuts, booked by you</T>
+            <T v="section">Enfants</T>
+            <T v="small" style={{ color: color.kids }}>Des coupes en douceur, réservées par vous</T>
           </Press>
         </View>
 
         {liveOffers.length > 0 && (
-          <Section title="Offers">
+          <Section title="Offres">
             <View style={{ gap: space.md }}>
               {liveOffers.map((o) => (
                 <Press key={o.id} style={s.offer} accessibilityLabel={`${o.title}. ${o.description} Code ${o.code}`}
@@ -103,7 +103,7 @@ export default function Home() {
           </Section>
         )}
 
-        <Section title="The barbers">
+        <Section title="Les barbiers">
           <Load query={barbers}>
             {() => (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, gap: space.lg }}>
@@ -119,13 +119,13 @@ export default function Home() {
           </Load>
         </Section>
 
-        <Section title="The shop">
-          <Row icon={Clock} title={todayHours ? (todayHours.closed ? 'Closed today' : `Open today ${todayHours.opens.slice(0, 5)} to ${todayHours.closes.slice(0, 5)}`) : 'Opening hours'}
-            sub="See the whole week" onPress={() => router.push('/hours')} />
-          {shop?.address && <Row icon={MapPin} title={shop.address} sub="Open in maps" onPress={() => void Linking.openURL(Platform.select({
+        <Section title="Le salon">
+          <Row icon={Clock} title={todayHours ? (todayHours.closed ? 'Fermé aujourd’hui' : `Ouvert aujourd’hui de ${todayHours.opens.slice(0, 5)} à ${todayHours.closes.slice(0, 5)}`) : 'Horaires d’ouverture'}
+            sub="Voir toute la semaine" onPress={() => router.push('/hours')} />
+          {shop?.address && <Row icon={MapPin} title={shop.address} sub="Ouvrir la carte" onPress={() => void Linking.openURL(Platform.select({
             ios: `https://maps.apple.com/?q=${encodeURIComponent(shop.address!)}`, default: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(shop.address!)}`,
           })!)} />}
-          {shop?.phone && <Row icon={Phone} title={shop.phone} sub="Call the shop" onPress={() => void Linking.openURL(`tel:${shop.phone!.replace(/[^+\d]/g, '')}`)} />}
+          {shop?.phone && <Row icon={Phone} title={shop.phone} sub="Appeler le salon" onPress={() => void Linking.openURL(`tel:${shop.phone!.replace(/[^+\d]/g, '')}`)} />}
         </Section>
       </View>
     </ScrollView>

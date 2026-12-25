@@ -273,8 +273,8 @@
 
       // The app asks for the 6-digit code, so both emails carry {{ .Token }} instead of a link.
       "template": {
-        "confirmation": { "subject": "Your Barber City code", "content_path": "./supabase/templates/code.html" },
-        "recovery": { "subject": "Reset your Barber City password", "content_path": "./supabase/templates/code.html" }
+        "confirmation": { "subject": "Votre code Barber City", "content_path": "./supabase/templates/code.html" },
+        "recovery": { "subject": "Réinitialisez votre mot de passe Barber City", "content_path": "./supabase/templates/code.html" }
       },
 
       // Use a production-ready SMTP server

@@ -4,7 +4,7 @@ import { chunked } from '@/lib/chunks';
 import { toCsv } from '@/lib/csv';
 import { errorText } from '@/lib/errors';
 import { change, formatMoney, moneyInput, niceTicks, parseMoney } from '@/lib/money';
-import { addDays, addMonths, dayOf, endOfMonth, formatDuration, monthGrid, startOfWeek, timeOf, zonedToIso } from '@/lib/time';
+import { addDays, addMonths, dayOf, endOfMonth, formatDay, formatDuration, monthGrid, startOfWeek, timeOf, zonedToIso } from '@/lib/time';
 
 describe('time', () => {
   it('uses the shop clock, not the device clock', () => {
@@ -29,13 +29,20 @@ describe('time', () => {
   });
 });
 
+it('writes dates the French way', () => {
+  expect(formatDay('2027-01-01')).toBe('ven. 1er janv.');
+  expect(formatDay('2026-12-25', { weekday: 'long', day: 'numeric', month: 'long' })).toBe('Vendredi 25 décembre');
+  expect(formatDay('2026-12-01', { month: 'long', year: 'numeric' })).toBe('Décembre 2026');
+  expect(formatDay('2026-12-21', { day: 'numeric', month: 'short', year: 'numeric' })).toBe('21 déc. 2026');
+});
+
 describe('money', () => {
   it('formats and parses', () => {
-    expect(formatMoney(2800, 'EUR')).toBe('€28');
-    expect(formatMoney(2850, 'EUR')).toBe('€28.50');
+    expect(formatMoney(2800, 'EUR')).toBe('28 €');
+    expect(formatMoney(2850, 'EUR')).toBe('28,50 €');
     expect([parseMoney('28'), parseMoney('28,5'), parseMoney(' 0.05 ')]).toEqual([2800, 2850, 5]);
     expect([parseMoney('-3'), parseMoney('1.234'), parseMoney('abc'), parseMoney('')]).toEqual([null, null, null, null]);
-    expect(moneyInput(2850)).toBe('28.50');
+    expect(moneyInput(2850)).toBe('28,50');
   });
   it('picks clean axis ticks', () => {
     expect(niceTicks(0)).toEqual([0]);
@@ -46,12 +53,12 @@ describe('money', () => {
 });
 
 it('escapes CSV and disarms formulas', () => {
-  expect(toCsv([['a,b', '=1+1', 'say "hi"', -5]])).toBe('"a,b",\'=1+1,"say ""hi""",-5\r\n');
+  expect(toCsv([['a;b', '=1+1', 'say "hi"', -5.5]])).toBe('"a;b";\'=1+1;"say ""hi""";-5,5\r\n');
 });
 
 it('never shows a raw database message', () => {
-  expect(errorText({ message: 'slot_taken' })).toMatch(/just taken/);
-  expect(errorText({ message: 'duplicate key value violates…' })).toMatch(/didn’t work/);
+  expect(errorText({ message: 'slot_taken' })).toMatch(/vient d’être pris/);
+  expect(errorText({ message: 'duplicate key value violates…' })).toMatch(/n’a pas fonctionné/);
 });
 
 it('stores long sessions in chunks and cleans up after shorter ones', async () => {

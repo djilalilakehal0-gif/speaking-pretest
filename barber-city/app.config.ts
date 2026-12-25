@@ -45,7 +45,7 @@ const config: ExpoConfig = {
     ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 190, backgroundColor: '#080808' }],
     ['expo-notifications', { icon: './assets/notification-icon.png', color: '#D2AE62', defaultChannel: 'bookings' }],
     ['expo-image-picker', {
-      photosPermission: 'Barber City uses the photo you pick as a barber’s portrait.',
+      photosPermission: 'Barber City utilise la photo choisie comme portrait du barbier.',
       cameraPermission: false,
       microphonePermission: false,
     }],

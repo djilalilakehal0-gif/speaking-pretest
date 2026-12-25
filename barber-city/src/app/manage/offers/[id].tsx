@@ -18,20 +18,20 @@ import type { Promotion } from '@/lib/types';
 import { space } from '@/theme';
 
 const schema = z.object({
-  title: z.string().trim().min(1, 'Enter a title.').max(80, 'Use 80 characters or fewer.'),
-  description: z.string().trim().max(200, 'Use 200 characters or fewer.'),
-  code: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{3,20}$/, 'Use 3 to 20 letters and numbers, without spaces.'),
+  title: z.string().trim().min(1, 'Saisissez un titre.').max(80, '80 caractères maximum.'),
+  description: z.string().trim().max(200, '200 caractères maximum.'),
+  code: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{3,20}$/, 'De 3 à 20 lettres et chiffres, sans espace.'),
   kind: z.enum(['percent', 'fixed']),
   value: z.string(),
   category: z.enum(['all', 'men', 'children']),
   starts_on: z.string(),
   ends_on: z.string().nullable(),
-  max_uses: z.string().trim().regex(/^([1-9]\d{0,5})?$/, 'Enter a whole number, or leave this empty.'),
+  max_uses: z.string().trim().regex(/^([1-9]\d{0,5})?$/, 'Saisissez un nombre entier ou laissez vide.'),
   once_per_customer: z.boolean(), featured: z.boolean(), active: z.boolean(),
 }).superRefine((v, ctx) => {
   const n = v.kind === 'percent' ? (/^\d{1,3}$/.test(v.value.trim()) ? Number(v.value) : 0) : parseMoney(v.value) ?? 0;
-  if (n <= 0 || (v.kind === 'percent' && n > 100)) ctx.addIssue({ code: 'custom', path: ['value'], message: v.kind === 'percent' ? 'Enter a whole number from 1 to 100.' : 'Enter an amount, such as 5 or 7.50.' });
-  if (v.ends_on && v.ends_on < v.starts_on) ctx.addIssue({ code: 'custom', path: ['ends_on'], message: 'The end must come after the start.' });
+  if (n <= 0 || (v.kind === 'percent' && n > 100)) ctx.addIssue({ code: 'custom', path: ['value'], message: v.kind === 'percent' ? 'Saisissez un nombre entier de 1 à 100.' : 'Saisissez un montant, par exemple 5 ou 7,50.' });
+  if (v.ends_on && v.ends_on < v.starts_on) ctx.addIssue({ code: 'custom', path: ['ends_on'], message: 'La fin doit être après le début.' });
 });
 
 export default function EditOffer() {
@@ -40,7 +40,7 @@ export default function EditOffer() {
   if (id === 'new') return <Form offer={null} />;
   const found = offers.data?.find((o) => o.id === id);
   if (found) return <Form key={found.id} offer={found} />;
-  return <Screen back><Load query={offers}>{() => <Empty title="This offer is gone" />}</Load></Screen>;
+  return <Screen back><Load query={offers}>{() => <Empty title="Cette offre n’existe plus" />}</Load></Screen>;
 }
 
 function Form({ offer }: { offer: Promotion | null }) {
@@ -62,38 +62,38 @@ function Form({ offer }: { offer: Promotion | null }) {
   const kind = useWatch({ control, name: 'kind' });
   const submit = handleSubmit((v) => save.mutate({
     ...v, id: offer?.id, value: v.kind === 'percent' ? Number(v.value) : parseMoney(v.value)!, category: v.category === 'all' ? null : v.category, max_uses: v.max_uses ? Number(v.max_uses) : null,
-  }, { onSuccess: () => { toast('Offer saved.'); goBack('/manage/offers'); }, onError: (e) => toast(errorText(e)) }));
+  }, { onSuccess: () => { toast('Offre enregistrée.'); goBack('/manage/offers'); }, onError: (e) => toast(errorText(e)) }));
   const send = async () => {
-    if (await confirm({ title: 'Send this offer?', body: 'It goes to every customer who chose to receive offers.', yes: 'Send offer' }))
-      announce.mutate(offer!.id, { onSuccess: (n) => toast(n ? `Sent to ${n} ${n === 1 ? 'customer' : 'customers'}.` : 'No one has turned on offers yet.'), onError: (e) => toast(errorText(e)) });
+    if (await confirm({ title: 'Envoyer cette offre ?', body: 'Elle sera envoyée à tous les clients qui acceptent de recevoir des offres.', yes: 'Envoyer l’offre' }))
+      announce.mutate(offer!.id, { onSuccess: (n) => toast(n ? `Envoyée à ${n} client${n > 1 ? 's' : ''}.` : 'Aucun client n’a encore activé les offres.'), onError: (e) => toast(errorText(e)) });
   };
   const drop = async () => {
-    if (await confirm({ title: 'Delete this offer?', body: 'Bookings that used it keep their discount.', yes: 'Delete offer', no: 'Keep it', danger: true }))
+    if (await confirm({ title: 'Supprimer cette offre ?', body: 'Les rendez-vous qui l’ont utilisée gardent leur réduction.', yes: 'Supprimer l’offre', no: 'Conserver', danger: true }))
       remove.mutate(offer!.id, { onSuccess: () => goBack('/manage/offers'), onError: (e) => toast(errorText(e)) });
   };
 
   return (
-    <Screen back title={offer ? 'Edit offer' : 'New offer'} footer={<Button title="Save offer" onPress={() => void submit()} busy={save.isPending} />}>
-      <FormInput control={control} name="title" label="Title" placeholder="10% off your next booking" />
+    <Screen back title={offer ? 'Modifier l’offre' : 'Nouvelle offre'} footer={<Button title="Enregistrer l’offre" onPress={() => void submit()} busy={save.isPending} />}>
+      <FormInput control={control} name="title" label="Titre" placeholder="10 % sur votre prochain rendez-vous" />
       <FormInput control={control} name="description" label="Description" multiline />
       <FormInput control={control} name="code" label="Code" autoCapitalize="characters" autoCorrect={false} />
-      <FieldFrame label="Discount">
-        <Controller control={control} name="kind" render={({ field }) => <Segmented label="Discount" value={field.value} onChange={field.onChange} options={[{ value: 'percent', label: 'Percent' }, { value: 'fixed', label: 'Amount' }]} />} />
+      <FieldFrame label="Réduction">
+        <Controller control={control} name="kind" render={({ field }) => <Segmented label="Réduction" value={field.value} onChange={field.onChange} options={[{ value: 'percent', label: 'Pourcentage' }, { value: 'fixed', label: 'Montant' }]} />} />
       </FieldFrame>
-      <FormInput control={control} name="value" label={kind === 'percent' ? 'Percent off' : `Amount off in ${currency}`} keyboardType="decimal-pad" />
-      <FieldFrame label="Works on">
-        <Controller control={control} name="category" render={({ field }) => <Segmented label="Works on" value={field.value} onChange={field.onChange} options={[{ value: 'all', label: 'Everything' }, { value: 'men', label: 'Men' }, { value: 'children', label: 'Children' }]} />} />
+      <FormInput control={control} name="value" label={kind === 'percent' ? 'Réduction en %' : `Réduction en ${currency}`} keyboardType="decimal-pad" />
+      <FieldFrame label="Valable sur">
+        <Controller control={control} name="category" render={({ field }) => <Segmented label="Valable sur" value={field.value} onChange={field.onChange} options={[{ value: 'all', label: 'Tout' }, { value: 'men', label: 'Hommes' }, { value: 'children', label: 'Enfants' }]} />} />
       </FieldFrame>
-      <Controller control={control} name="starts_on" render={({ field }) => <DateSelect label="Starts" value={field.value} onChange={(d) => d && field.onChange(d)} />} />
-      <Controller control={control} name="ends_on" render={({ field, fieldState }) => <DateSelect label="Ends" value={field.value} onChange={field.onChange} placeholder="No end date" clearable="No end date" error={fieldState.error?.message} />} />
-      <FormInput control={control} name="max_uses" label="Total uses" hint="Leave empty for no limit." keyboardType="number-pad" />
-      <Controller control={control} name="once_per_customer" render={({ field }) => <Toggle label="Once per customer" value={field.value} onChange={field.onChange} />} />
-      <Controller control={control} name="featured" render={({ field }) => <Toggle label="Show on the home screen" hint="Off means only people with the code can use it" value={field.value} onChange={field.onChange} />} />
-      <Controller control={control} name="active" render={({ field }) => <Toggle label="Running" value={field.value} onChange={field.onChange} />} />
+      <Controller control={control} name="starts_on" render={({ field }) => <DateSelect label="Début" value={field.value} onChange={(d) => d && field.onChange(d)} />} />
+      <Controller control={control} name="ends_on" render={({ field, fieldState }) => <DateSelect label="Fin" value={field.value} onChange={field.onChange} placeholder="Sans date de fin" clearable="Sans date de fin" error={fieldState.error?.message} />} />
+      <FormInput control={control} name="max_uses" label="Nombre d’utilisations" hint="Laissez vide pour ne pas limiter." keyboardType="number-pad" />
+      <Controller control={control} name="once_per_customer" render={({ field }) => <Toggle label="Une fois par client" value={field.value} onChange={field.onChange} />} />
+      <Controller control={control} name="featured" render={({ field }) => <Toggle label="Afficher sur l’accueil" hint="Sinon, seuls ceux qui ont le code peuvent l’utiliser" value={field.value} onChange={field.onChange} />} />
+      <Controller control={control} name="active" render={({ field }) => <Toggle label="Active" value={field.value} onChange={field.onChange} />} />
       {offer && (
         <View style={{ gap: space.sm, marginTop: space.xl }}>
-          <Button title="Send to customers" kind="outline" onPress={() => void send()} busy={announce.isPending} disabled={!offer.active} />
-          <Button title="Delete offer" kind="danger" onPress={() => void drop()} />
+          <Button title="Envoyer aux clients" kind="outline" onPress={() => void send()} busy={announce.isPending} disabled={!offer.active} />
+          <Button title="Supprimer l’offre" kind="danger" onPress={() => void drop()} />
         </View>
       )}
     </Screen>

@@ -10,12 +10,12 @@ import { barbersQuery } from '@/lib/api';
 export default function Team() {
   const barbers = useQuery(barbersQuery);
   return (
-    <Screen back title="Team" action={<Button title="Add" icon={Plus} compact onPress={() => router.push('/manage/team/new')} />}>
+    <Screen back title="Équipe" action={<Button title="Ajouter" icon={Plus} compact onPress={() => router.push('/manage/team/new')} />}>
       <Load query={barbers}>
         {(list) => list.length ? list.map((b) => (
           <Row key={b.id} left={<Avatar name={b.name} photo={b.photo_url} size={52} />} title={b.name} onPress={() => router.push(`/manage/team/${b.id}`)}
-            sub={b.active ? `${b.title || 'Barber'}. ${b.serviceIds.length} services` : 'Not taking bookings'} />
-        )) : <Empty title="No barbers yet" body="Add your team, their shifts and what they offer." action="Add a barber" onAction={() => router.push('/manage/team/new')} />}
+            sub={b.active ? `${b.title || 'Barbier'}. ${b.serviceIds.length} prestation${b.serviceIds.length > 1 ? 's' : ''}` : 'Ne prend pas de rendez-vous'} />
+        )) : <Empty title="Aucun barbier pour l’instant" body="Ajoutez votre équipe, ses horaires et ses prestations." action="Ajouter un barbier" onAction={() => router.push('/manage/team/new')} />}
       </Load>
     </Screen>
   );

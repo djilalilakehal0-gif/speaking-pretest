@@ -24,8 +24,8 @@ export default function Profile() {
 
   if (!session || !profile) {
     return (
-      <Screen tabs title="Profile">
-        <Empty title="Make it yours" body="With an account you can book, bring the children and get reminders." action="Sign in or join" onAction={() => router.push('/sign-in')} />
+      <Screen tabs title="Profil">
+        <Empty title="Créez votre espace" body="Avec un compte, vous réservez, ajoutez vos enfants et recevez des rappels." action="Se connecter ou s’inscrire" onAction={() => router.push('/sign-in')} />
       </Screen>
     );
   }
@@ -33,23 +33,23 @@ export default function Profile() {
   const count = children.data?.length ?? 0;
 
   return (
-    <Screen tabs title="Profile">
+    <Screen tabs title="Profil">
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg, marginBottom: space.md }}>
         <Avatar name={profile.full_name} size={72} />
-        <View style={{ flex: 1 }}><T v="section">{profile.full_name || 'Add your name'}</T><T v="label" c="muted">{session.user.email}</T></View>
+        <View style={{ flex: 1 }}><T v="section">{profile.full_name || 'Ajoutez votre nom'}</T><T v="label" c="muted">{session.user.email}</T></View>
       </View>
-      <Row icon={UserRound} title="Your details" sub={profile.phone ?? 'Add a phone number'} onPress={() => router.push('/edit-profile')} />
-      <Row icon={Baby} title="Your children" sub={count ? `${count} added` : 'Add a child to book for them'} onPress={() => router.push('/children')} />
-      <Row icon={Bell} title="Notifications" sub="Confirmations, reminders and offers" onPress={() => router.push('/notifications')} />
+      <Row icon={UserRound} title="Vos coordonnées" sub={profile.phone ?? 'Ajoutez un numéro de téléphone'} onPress={() => router.push('/edit-profile')} />
+      <Row icon={Baby} title="Vos enfants" sub={count ? `${count} ajouté${count > 1 ? 's' : ''}` : 'Ajoutez un enfant pour réserver pour lui'} onPress={() => router.push('/children')} />
+      <Row icon={Bell} title="Notifications" sub="Confirmations, rappels et offres" onPress={() => router.push('/notifications')} />
 
       <Section title="Messages">
-        {push === 'ask' && <Row title="Allow alerts on this phone" sub="Get reminders even when the app is closed" onPress={() => void registerPush(true).then(setPush)} />}
-        {push === 'blocked' && <Row title="Alerts are off for this phone" sub="Turn them on in your phone’s settings" onPress={() => void Linking.openSettings()} />}
-        <Toggle label="Booking reminders" hint="A message before each appointment" value={profile.reminders_enabled} onChange={(v) => set({ reminders_enabled: v })} />
-        <Toggle label="Offers" hint="Discounts now and then. Off unless you want them" value={profile.offers_enabled} onChange={(v) => set({ offers_enabled: v })} />
+        {push === 'ask' && <Row title="Autoriser les alertes sur ce téléphone" sub="Recevez vos rappels même quand l’application est fermée" onPress={() => void registerPush(true).then(setPush)} />}
+        {push === 'blocked' && <Row title="Les alertes sont désactivées sur ce téléphone" sub="Activez-les dans les réglages du téléphone" onPress={() => void Linking.openSettings()} />}
+        <Toggle label="Rappels de rendez-vous" hint="Un message avant chaque rendez-vous" value={profile.reminders_enabled} onChange={(v) => set({ reminders_enabled: v })} />
+        <Toggle label="Offres" hint="Des réductions de temps en temps, seulement si vous le souhaitez" value={profile.offers_enabled} onChange={(v) => set({ offers_enabled: v })} />
       </Section>
-      <Section title="Account">
-        <Row icon={LogOut} title="Sign out" onPress={() => void signOut().then(() => router.replace('/home'))} />
+      <Section title="Compte">
+        <Row icon={LogOut} title="Se déconnecter" onPress={() => void signOut().then(() => router.replace('/home'))} />
         <DeleteAccountRow />
       </Section>
     </Screen>

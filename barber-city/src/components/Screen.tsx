@@ -19,7 +19,7 @@ export function goBack(fallback: Parameters<typeof router.replace>[0] = '/') {
 
 export function BackButton() {
   return (
-    <Press onPress={() => goBack()} accessibilityLabel="Back" hitSlop={8} style={s.back}>
+    <Press onPress={() => goBack()} accessibilityLabel="Retour" hitSlop={8} style={s.back}>
       <ChevronLeft size={24} color={color.white} />
     </Press>
   );

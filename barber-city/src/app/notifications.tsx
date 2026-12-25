@@ -30,17 +30,17 @@ export default function Notifications() {
   }, [list.data, mutate]);
 
   if (!session) {
-    return <Screen back title="Notifications"><Empty title="Nothing to tell you yet" body="Sign in to get booking confirmations and reminders." action="Sign in" onAction={() => router.push('/sign-in')} /></Screen>;
+    return <Screen back title="Notifications"><Empty title="Rien à signaler pour l’instant" body="Connectez-vous pour recevoir confirmations et rappels." action="Se connecter" onAction={() => router.push('/sign-in')} /></Screen>;
   }
   return (
     <Screen back title="Notifications" onRefresh={() => void list.refetch()} refreshing={list.isRefetching}>
       <Load query={list}>
-        {(rows) => rows.length === 0 ? <Empty title="All quiet" body="Confirmations and reminders will show up here." /> : rows.map((n) => {
+        {(rows) => rows.length === 0 ? <Empty title="Tout est calme" body="Vos confirmations et rappels s’afficheront ici." /> : rows.map((n) => {
           const Icon = ICONS[n.kind] ?? BellRing;
           const unread = !n.read_at || fresh.current.has(n.id);
           const open = n.appointment_id ? () => router.push(isShopApp ? `/manage/booking/${n.appointment_id}` : `/booking/${n.appointment_id}`) : n.kind === 'offer' && !isShopApp ? () => router.push('/services') : undefined;
           return (
-            <Press key={n.id} disabled={!open} onPress={open} style={s.row} accessibilityLabel={`${unread ? 'New. ' : ''}${n.title}. ${n.body}`}>
+            <Press key={n.id} disabled={!open} onPress={open} style={s.row} accessibilityLabel={`${unread ? 'Nouveau. ' : ''}${n.title}. ${n.body}`}>
               <Icon size={20} color={unread ? color.gold : color.faint} style={{ marginTop: 2 }} />
               <View style={{ flex: 1 }}><T v="strong">{n.title}</T><T v="label" c="muted">{n.body}</T><T v="small" c="faint" style={{ marginTop: 4 }}>{formatWhen(n.created_at, tz)}</T></View>
               {unread && <View style={s.dot} />}

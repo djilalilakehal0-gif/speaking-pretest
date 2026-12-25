@@ -18,17 +18,17 @@ export default function ChooseBarber() {
   const go = (barber?: string) => router.push({ pathname: '/book/time', params: { ...params, barber } });
   return (
     <Screen>
-      <BookingHeader step={1} title="Who’s cutting?" sub={service?.name} category={service?.category} />
+      <BookingHeader step={1} title="Avec qui ?" sub={service?.name} category={service?.category} />
       <Load query={barbers}>
         {(all) => {
           const list = all.filter((b) => b.active && b.serviceIds.includes(params.service));
-          if (!list.length) return <Empty title="No one offers this right now" body="Choose another service and we’ll find you a barber." action="See services" onAction={() => router.dismissTo('/services')} />;
+          if (!list.length) return <Empty title="Personne ne propose cette prestation en ce moment" body="Choisissez une autre prestation et nous vous trouverons un barbier." action="Voir les prestations" onAction={() => router.dismissTo('/services')} />;
           return (
             <View style={{ gap: space.md }}>
               {list.length > 1 && (
-                <Press onPress={() => go()} style={s.card} accessibilityLabel="First barber free. Shows the most times.">
+                <Press onPress={() => go()} style={s.card} accessibilityLabel="Premier barbier libre. Le plus de créneaux.">
                   <View style={s.any}><Zap size={26} color={color.gold} /></View>
-                  <View style={{ flex: 1 }}><T v="heading">First barber free</T><T v="label" c="muted">Shows the most times</T></View>
+                  <View style={{ flex: 1 }}><T v="heading">Premier barbier libre</T><T v="label" c="muted">Le plus de créneaux</T></View>
                   <ChevronRight size={20} color={color.faint} />
                 </Press>
               )}

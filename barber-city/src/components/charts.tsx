@@ -55,7 +55,7 @@ export function Columns({ bars, currency, height = 168, summary }: { bars: Bar[]
 /** Ranked amounts. Every bar carries its value, so nothing depends on colour. */
 export function Ranking({ rows, currency }: { rows: Labelled[]; currency: string }) {
   const max = Math.max(1, ...rows.map((r) => r.revenue));
-  if (!rows.length) return <T c="muted">No payments in this period.</T>;
+  if (!rows.length) return <T c="muted">Aucun paiement sur cette période.</T>;
   return (
     <View style={{ gap: space.lg }}>
       {rows.map((r) => (

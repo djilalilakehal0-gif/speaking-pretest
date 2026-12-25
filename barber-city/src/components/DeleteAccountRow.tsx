@@ -15,15 +15,15 @@ export function DeleteAccountRow() {
   const toast = useToast();
   const remove = async () => {
     if (!(await confirm({
-      title: 'Delete your account?', yes: 'Delete account', no: 'Keep it', danger: true,
-      body: 'Your profile, children and upcoming bookings are removed for good. This can’t be undone.',
+      title: 'Supprimer votre compte ?', yes: 'Supprimer le compte', no: 'Conserver', danger: true,
+      body: 'Votre profil, vos enfants et vos rendez-vous à venir seront supprimés définitivement. Cette action est irréversible.',
     }))) return;
     try {
       await deleteAccount();
       await signOut();
       router.replace('/');
-      toast('Your account is deleted.');
+      toast('Votre compte est supprimé.');
     } catch (e) { toast(errorText(e)); }
   };
-  return <Row icon={Trash2} title="Delete account" danger onPress={() => void remove()} />;
+  return <Row icon={Trash2} title="Supprimer le compte" danger onPress={() => void remove()} />;
 }

@@ -19,8 +19,8 @@ export default function Payments() {
   const params = useLocalSearchParams<{ tab?: 'owed' }>();
   const [tab, setTab] = useState<'in' | 'owed'>(params.tab === 'owed' ? 'owed' : 'in');
   return (
-    <Screen back title="Payments">
-      <Segmented label="Show" value={tab} onChange={setTab} options={[{ value: 'in', label: 'Received' }, { value: 'owed', label: 'Still owed' }]} />
+    <Screen back title="Paiements">
+      <Segmented label="Afficher" value={tab} onChange={setTab} options={[{ value: 'in', label: 'Encaissés' }, { value: 'owed', label: 'Restant dû' }]} />
       <View style={{ height: space.lg }} />
       {tab === 'in' ? <Received /> : <Owed />}
     </Screen>
@@ -36,19 +36,19 @@ function Received() {
     <>
       <PeriodPicker value={period} onChange={setPeriod} tz={tz} />
       <Wrap style={{ marginBottom: space.xl }}>
-        <Chip label="All" on={!method} onPress={() => setMethod(null)} />
+        <Chip label="Tous" on={!method} onPress={() => setMethod(null)} />
         {(Object.keys(METHODS) as PaymentMethod[]).map((m) => <Chip key={m} label={METHODS[m]} on={m === method} onPress={() => setMethod(m)} />)}
       </Wrap>
       <Load query={ledger}>
         {(all) => {
           const rows = method ? all.filter((p) => p.method === method) : all;
-          if (!rows.length) return <Empty title="No payments here" body="Payments are recorded from a booking." />;
+          if (!rows.length) return <Empty title="Aucun paiement ici" body="Les paiements s’enregistrent depuis un rendez-vous." />;
           return (
             <View style={{ opacity: ledger.isPlaceholderData ? 0.5 : 1 }}>
               <T v="title" c="gold">{formatMoney(rows.reduce((n, p) => n + p.amount_cents, 0), currency)}</T>
               {rows.map((p) => (
-                <Row key={p.id} title={p.appointment ? whoIs(p.appointment) : 'Booking'} right={formatMoney(p.amount_cents, currency)} onPress={() => router.push(`/manage/booking/${p.appointment_id}`)}
-                  sub={`${p.amount_cents < 0 ? 'Refund. ' : ''}${METHODS[p.method]}, ${formatWhen(p.paid_at, tz)}`} />
+                <Row key={p.id} title={p.appointment ? whoIs(p.appointment) : 'Rendez-vous'} right={formatMoney(p.amount_cents, currency)} onPress={() => router.push(`/manage/booking/${p.appointment_id}`)}
+                  sub={`${p.amount_cents < 0 ? 'Remboursement. ' : ''}${METHODS[p.method]}, ${formatWhen(p.paid_at, tz)}`} />
               ))}
             </View>
           );
@@ -68,7 +68,7 @@ function Owed() {
           <T v="title" c="gold">{formatMoney(rows.reduce((n, a) => n + a.total_cents - a.paid_cents, 0), currency)}</T>
           {rows.map((a) => <AgendaRow key={a.id} a={a} owed />)}
         </>
-      ) : <Empty title="All settled" body="Every completed visit has been paid for." />}
+      ) : <Empty title="Tout est réglé" body="Toutes les visites terminées ont été payées." />}
     </Load>
   );
 }

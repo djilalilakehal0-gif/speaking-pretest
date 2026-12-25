@@ -57,7 +57,7 @@ export default function Splash() {
       {error && (
         <View style={{ position: 'absolute', bottom: 64, alignItems: 'center', gap: space.md, paddingHorizontal: space.xl }}>
           <T c="muted" center>{error}</T>
-          <Button title="Try again" compact onPress={() => { setError(null); setAttempt((n) => n + 1); }} />
+          <Button title="Réessayer" compact onPress={() => { setError(null); setAttempt((n) => n + 1); }} />
         </View>
       )}
     </View>

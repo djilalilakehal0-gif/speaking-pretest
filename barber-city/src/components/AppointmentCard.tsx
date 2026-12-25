@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
+import { STATUSES } from '@/lib/labels';
 import { useShop } from '@/lib/api';
 import { formatMoney } from '@/lib/money';
 import { dayOf, formatDay, relativeDay, timeOf } from '@/lib/time';
@@ -18,7 +19,7 @@ export function AppointmentCard({ a }: { a: Appointment }) {
   const kids = a.category === 'children';
   return (
     <Press onPress={() => router.push(`/booking/${a.id}`)} style={s.card}
-      accessibilityLabel={`${a.service_name}${a.child_name ? ` for ${a.child_name}` : ''} with ${a.barber_name}, ${relativeDay(day, tz)} at ${timeOf(a.starts_at, tz)}, ${a.status.replace('_', '-')}`}>
+      accessibilityLabel={`${a.service_name}${a.child_name ? ` pour ${a.child_name}` : ''} avec ${a.barber_name}, ${relativeDay(day, tz)} à ${timeOf(a.starts_at, tz)}, ${STATUSES[a.status].toLowerCase()}`}>
       <View style={s.stub}>
         <T v="small" c="muted" maxFontSizeMultiplier={1.1}>{formatDay(day, { weekday: 'short' })}</T>
         <T v="title" maxFontSizeMultiplier={1.1}>{Number(day.slice(8))}</T>
@@ -27,8 +28,8 @@ export function AppointmentCard({ a }: { a: Appointment }) {
       <View style={[s.tear, kids && { borderColor: color.kids }]} />
       <View style={{ flex: 1, gap: 2 }}>
         <T v="heading">{a.service_name}</T>
-        <T v="label" c="muted">{timeOf(a.starts_at, tz)} with {a.barber_name}</T>
-        {a.child_name && <T v="label" c="kids">For {a.child_name}</T>}
+        <T v="label" c="muted">{timeOf(a.starts_at, tz)} avec {a.barber_name}</T>
+        {a.child_name && <T v="label" c="kids">Pour {a.child_name}</T>}
         <View style={s.foot}><StatusTag status={a.status} /><T v="label">{formatMoney(a.total_cents, currency)}</T></View>
       </View>
     </Press>

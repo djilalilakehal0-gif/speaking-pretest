@@ -14,9 +14,9 @@ import { T } from './Text';
 const DAY = 64;
 const GAP = 8;
 const PARTS = [
-  { name: 'Morning', until: 12 * 60 },
-  { name: 'Afternoon', until: 17 * 60 },
-  { name: 'Evening', until: 24 * 60 },
+  { name: 'Matin', until: 12 * 60 },
+  { name: 'Après-midi', until: 17 * 60 },
+  { name: 'Soir', until: 24 * 60 },
 ];
 
 /** Days that have room, then the free times on the chosen day. Refreshes live as others book. */
@@ -46,7 +46,7 @@ export function TimePicker({ service, barber, appointment, staff, value, onChang
   return (
     <Load query={days}>
       {(list) => !firstOpen ? (
-        hasNextPage ? <Loading /> : <Empty title="Fully booked" body="There are no free times in the coming weeks. Try another barber, or check back later." />
+        hasNextPage ? <Loading /> : <Empty title="Complet" body="Aucun créneau libre dans les prochaines semaines. Essayez un autre barbier ou revenez plus tard." />
       ) : (
         <View>
           <FlatList horizontal data={list} keyExtractor={(d) => d.day} showsHorizontalScrollIndicator={false} style={s.strip}
@@ -58,7 +58,7 @@ export function TimePicker({ service, barber, appointment, staff, value, onChang
               const full = item.open_slots === 0;
               return (
                 <Press disabled={full} onPress={() => { setDay(item.day); onChange(null); }} accessibilityState={{ selected: on, disabled: full }}
-                  accessibilityLabel={`${formatDay(item.day, { weekday: 'long', day: 'numeric', month: 'long' })}, ${full ? 'no free times' : `${item.open_slots} free times`}`}
+                  accessibilityLabel={`${formatDay(item.day, { weekday: 'long', day: 'numeric', month: 'long' })}, ${full ? 'aucun créneau libre' : `${item.open_slots} créneau${item.open_slots > 1 ? 'x' : ''} libre${item.open_slots > 1 ? 's' : ''}`}`}
                   style={[s.day, on && s.dayOn, full && { opacity: 0.32 }]}>
                   <T v="small" c={on ? 'onGold' : 'muted'} maxFontSizeMultiplier={1.1}>{formatDay(item.day, { weekday: 'short' })}</T>
                   <T v="section" c={on ? 'onGold' : 'white'} maxFontSizeMultiplier={1.1} style={full && { textDecorationLine: 'line-through' }}>{Number(item.day.slice(8))}</T>
@@ -69,7 +69,7 @@ export function TimePicker({ service, barber, appointment, staff, value, onChang
           <T v="section" style={{ marginTop: space.xl }}>{relativeDay(day!, tz)}</T>
           <Load query={slots}>
             {() => times.length === 0 ? (
-              <T c="muted" style={{ marginTop: space.sm }}>The last free time on this day was just taken. Pick another day.</T>
+              <T c="muted" style={{ marginTop: space.sm }}>Le dernier créneau de ce jour vient d’être pris. Choisissez un autre jour.</T>
             ) : PARTS.map((part, i) => {
               const from = i ? PARTS[i - 1].until : 0;
               const inPart = times.filter((t) => { const m = toMinutes(timeOf(t, tz)); return m >= from && m < part.until; });

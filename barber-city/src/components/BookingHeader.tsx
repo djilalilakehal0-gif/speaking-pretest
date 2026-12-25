@@ -13,7 +13,7 @@ export function BookingHeader({ step, title, sub, category }: { step: 1 | 2 | 3;
     <View style={{ marginBottom: space.xl }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48 }}>
         <BackButton />
-        <View style={{ flex: 1 }}><PoleProgress value={step / 3} scheme={category === 'children' ? 'kids' : 'gold'} label={`Step ${step} of 3`} /></View>
+        <View style={{ flex: 1 }}><PoleProgress value={step / 3} scheme={category === 'children' ? 'kids' : 'gold'} label={`Étape ${step} sur 3`} /></View>
       </View>
       <T v="title" style={{ marginTop: space.md }}>{title}</T>
       {sub && <T c="muted">{sub}</T>}

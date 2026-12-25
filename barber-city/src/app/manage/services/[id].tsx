@@ -16,11 +16,11 @@ import { formatDuration } from '@/lib/time';
 import type { Service } from '@/lib/types';
 
 const schema = z.object({
-  name: z.string().trim().min(1, 'Enter a name.').max(80, 'Use 80 characters or fewer.'),
-  description: z.string().trim().max(300, 'Use 300 characters or fewer.'),
+  name: z.string().trim().min(1, 'Saisissez un nom.').max(80, '80 caractères maximum.'),
+  description: z.string().trim().max(300, '300 caractères maximum.'),
   category: z.enum(['men', 'children']),
   duration_minutes: z.number(),
-  price: z.string().refine((v) => parseMoney(v) !== null, 'Enter a price, such as 28 or 28.50.'),
+  price: z.string().refine((v) => parseMoney(v) !== null, 'Saisissez un prix, par exemple 28 ou 28,50.'),
   active: z.boolean(),
 });
 const DURATIONS = Array.from({ length: 36 }, (_, i) => (i + 1) * 5);
@@ -31,7 +31,7 @@ export default function EditService() {
   if (id === 'new') return <Form service={null} />;
   const found = services.data?.find((v) => v.id === id);
   if (found) return <Form key={found.id} service={found} />;
-  return <Screen back><Load query={services}>{() => <Empty title="This service is gone" />}</Load></Screen>;
+  return <Screen back><Load query={services}>{() => <Empty title="Cette prestation n’existe plus" />}</Load></Screen>;
 }
 
 function Form({ service }: { service: Service | null }) {
@@ -46,21 +46,21 @@ function Form({ service }: { service: Service | null }) {
     },
   });
   const submit = handleSubmit(({ price, ...v }) => save.mutate({ id: service?.id, ...v, price_cents: parseMoney(price)! }, {
-    onSuccess: () => { toast(service ? 'Service saved.' : 'Service added. Choose who offers it under Team.'); goBack('/manage/services'); },
+    onSuccess: () => { toast(service ? 'Prestation enregistrée.' : 'Prestation ajoutée. Choisissez qui la propose dans Équipe.'); goBack('/manage/services'); },
     onError: (e) => toast(errorText(e)),
   }));
   return (
-    <Screen back title={service ? 'Edit service' : 'New service'} footer={<Button title="Save service" onPress={() => void submit()} busy={save.isPending} />}>
-      <FormInput control={control} name="name" label="Name" />
-      <FormInput control={control} name="description" label="Description" hint="One or two sentences customers read before choosing." multiline />
-      <FieldFrame label="Menu">
-        <Controller control={control} name="category" render={({ field }) => <Segmented label="Menu" value={field.value} onChange={field.onChange} options={[{ value: 'men', label: 'Men' }, { value: 'children', label: 'Children' }]} />} />
+    <Screen back title={service ? 'Modifier la prestation' : 'Nouvelle prestation'} footer={<Button title="Enregistrer la prestation" onPress={() => void submit()} busy={save.isPending} />}>
+      <FormInput control={control} name="name" label="Nom" />
+      <FormInput control={control} name="description" label="Description" hint="Une ou deux phrases que les clients lisent avant de choisir." multiline />
+      <FieldFrame label="Carte">
+        <Controller control={control} name="category" render={({ field }) => <Segmented label="Carte" value={field.value} onChange={field.onChange} options={[{ value: 'men', label: 'Hommes' }, { value: 'children', label: 'Enfants' }]} />} />
       </FieldFrame>
-      <FormInput control={control} name="price" label={`Price in ${currency}`} hint="Bookings already made keep their price." keyboardType="decimal-pad" />
+      <FormInput control={control} name="price" label={`Prix en ${currency}`} hint="Les rendez-vous déjà pris gardent leur prix." keyboardType="decimal-pad" />
       <Controller control={control} name="duration_minutes" render={({ field }) => (
-        <Select label="Duration" value={field.value} onChange={field.onChange} hint="How long the chair is taken." options={DURATIONS.map((m) => ({ value: m, label: formatDuration(m) }))} />
+        <Select label="Durée" value={field.value} onChange={field.onChange} hint="Le temps d’occupation du fauteuil." options={DURATIONS.map((m) => ({ value: m, label: formatDuration(m) }))} />
       )} />
-      <Controller control={control} name="active" render={({ field }) => <Toggle label="Offered to customers" hint="Turn off to hide it without losing its history" value={field.value} onChange={field.onChange} />} />
+      <Controller control={control} name="active" render={({ field }) => <Toggle label="Proposée aux clients" hint="Désactivez pour la masquer sans perdre son historique" value={field.value} onChange={field.onChange} />} />
     </Screen>
   );
 }

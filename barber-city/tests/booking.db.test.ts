@@ -21,9 +21,9 @@ beforeAll(async () => {
   [anna, ben, admin, marcoUser] = await Promise.all([user('Anna'), user('Ben'), user('Boss'), user('Marco')]);
   const services = await ok<any[]>(guest().from('services').select());
   const barbers = await ok<any[]>(guest().from('barbers').select());
-  cut = services.find((s) => s.name === 'Signature Cut');
-  fade = services.find((s) => s.name === 'Junior Fade');
-  kidsCut = services.find((s) => s.name === 'Little Gent Cut');
+  cut = services.find((s) => s.name === 'Coupe Signature');
+  fade = services.find((s) => s.name === 'Dégradé junior');
+  kidsCut = services.find((s) => s.name === 'Coupe Petit Gentleman');
   [marco, adam, sofia] = ['Marco', 'Adam', 'Sofia'].map((n) => barbers.find((b) => b.name.startsWith(n)));
   sql(`update public.profiles set role='admin' where id='${admin.id}'`);
   await ok(admin.db.rpc('set_user_role', { p_user: marcoUser.id, p_role: 'barber', p_barber: marco.id }));
@@ -311,7 +311,7 @@ describe('account deletion', () => {
     await ok(marcoUser.db.rpc('record_payment', { p_appointment: past.id, p_amount_cents: 2800, p_method: 'card' }));
     await ok(p.db.rpc('delete_my_account'));
     const rows = await ok<any[]>(service.from('appointments').select().in('id', [past.id, next.id]).order('starts_at'));
-    expect(rows[0]).toMatchObject({ customer_id: null, guest_name: 'Deleted customer', paid_cents: 2800 });
+    expect(rows[0]).toMatchObject({ customer_id: null, guest_name: 'Client supprimé', paid_cents: 2800 });
     expect(rows[1]).toMatchObject({ status: 'cancelled', customer_id: null });
     expect((await guest().auth.signInWithPassword({ email: p.email, password: 'correct-horse-9' })).error).toBeTruthy();
     expect(env.API_URL).toContain('127.0.0.1');

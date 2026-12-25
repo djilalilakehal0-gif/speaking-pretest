@@ -157,7 +157,7 @@ export function useNotifications() {
 
 export type AgendaItem = Appointment & { customer: { full_name: string; phone: string | null } | null };
 export const whoIs = (a: Pick<AgendaItem, 'guest_name' | 'child_name' | 'customer'>) => {
-  const adult = a.customer?.full_name || a.guest_name || 'Customer';
+  const adult = a.customer?.full_name || a.guest_name || 'Client';
   return a.child_name ? `${a.child_name} (${adult})` : adult;
 };
 

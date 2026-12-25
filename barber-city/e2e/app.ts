@@ -35,14 +35,14 @@ export const see = (p: Page, text: string | RegExp) => p.getByText(text).filter(
 
 export async function signIn(who: string, password = 'barbercity', app = who === 'admin' || who === 'barber' ? SHOP : APP) {
   const p = await open('/sign-in', app);
-  await field(p, 'Email').fill(who.includes('@') ? who : `${who}@demo.test`);
-  await field(p, 'Password').fill(password);
-  await button(p, 'Sign in').click();
+  await field(p, 'E-mail').fill(who.includes('@') ? who : `${who}@demo.test`);
+  await field(p, 'Mot de passe').fill(password);
+  await button(p, 'Se connecter').click();
   await p.waitForURL(/\/(home|manage|no-access)/);
   return p;
 }
 export async function pickTime(p: Page, day = 3) {
-  await p.getByRole('button', { name: /, \d+ free times/ }).nth(day).click();
+  await p.getByRole('button', { name: /, \d+ créneaux? libres?/ }).nth(day).click();
   const slot = p.getByRole('button', { name: /^\d\d:\d\d$/ }).filter({ visible: true }).first();
   await slot.click();
   return (await slot.innerText()).trim();

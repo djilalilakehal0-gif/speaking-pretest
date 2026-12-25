@@ -30,7 +30,7 @@ export async function registerPush(ask: boolean): Promise<PushState> {
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('bookings', {
       // eslint-disable-next-line import/namespace -- exported from a platform-specific file the rule can't follow
-      name: 'Bookings and reminders', importance: Notifications.AndroidImportance.HIGH, lightColor: '#D2AE62',
+      name: 'Rendez-vous et rappels', importance: Notifications.AndroidImportance.HIGH, lightColor: '#D2AE62',
     });
   }
   let state = await pushState();

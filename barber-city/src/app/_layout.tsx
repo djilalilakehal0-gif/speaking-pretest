@@ -8,7 +8,7 @@ import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Empty } from '@/components/bits';
@@ -29,6 +29,7 @@ export default function RootLayout() {
   const [loaded, failed] = useFonts({ BodoniModa_500Medium, Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold });
   const ready = loaded || !!failed; // system fonts are better than no app
   useEffect(() => { if (ready) SplashScreen.hide(); }, [ready]);
+  useEffect(() => { if (Platform.OS === 'web') document.documentElement.lang = 'fr'; }, []);
   if (!ready) return null;
 
   return (
@@ -36,7 +37,7 @@ export default function RootLayout() {
       <StatusBar style="light" />
       {!isConfigured ? (
         <View style={{ flex: 1, backgroundColor: color.ink, justifyContent: 'center', padding: 24 }}>
-          <Empty title="Connect your database" body="Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY, then restart the app. The README has the steps." />
+          <Empty title="Connectez votre base de données" body="Renseignez EXPO_PUBLIC_SUPABASE_URL et EXPO_PUBLIC_SUPABASE_ANON_KEY, puis relancez l’application. Les étapes sont dans le README." />
         </View>
       ) : (
         <QueryClientProvider client={queryClient}>

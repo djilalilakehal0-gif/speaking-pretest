@@ -3,7 +3,8 @@ import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
 
 /** Opens the share sheet on phones, downloads on the web. */
-export async function shareCsv(name: string, content: string): Promise<void> {
+export async function shareCsv(name: string, csv: string): Promise<void> {
+  const content = `\uFEFF${csv}`; // tells Excel the accents are UTF-8
   if (Platform.OS === 'web') {
     const url = URL.createObjectURL(new Blob([content], { type: 'text/csv;charset=utf-8' }));
     const a = document.createElement('a');

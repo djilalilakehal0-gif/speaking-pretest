@@ -10,6 +10,7 @@ import { MonthGrid, MonthHead } from '@/components/MonthGrid';
 import { Press } from '@/components/Press';
 import { Screen } from '@/components/Screen';
 import { T } from '@/components/Text';
+import { STATUSES } from '@/lib/labels';
 import { agendaQuery, barbersQuery, hoursQuery, timeOffQuery, useShop, whoIs, type AgendaItem } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { addDays, addMonths, dayOf, endOfMonth, formatDay, fromMinutes, startOfMonth, startOfWeek, timeOf, today, toMinutes, weekdayOf } from '@/lib/time';
@@ -52,13 +53,13 @@ export default function Calendar() {
   const week = Array.from({ length: 7 }, (_, i) => addDays(startOfWeek(day), i));
 
   return (
-    <Screen tabs wide title="Calendar" onRefresh={() => void agenda.refetch()} refreshing={agenda.isRefetching && !agenda.isPlaceholderData && !agenda.isPending}
-      action={<Button title="New" icon={Plus} compact onPress={() => router.push({ pathname: '/manage/new-booking' })} />}>
-      <Segmented label="View" value={view} onChange={setView} options={[{ value: 'day', label: 'Day' }, { value: 'month', label: 'Month' }]} />
+    <Screen tabs wide title="Agenda" onRefresh={() => void agenda.refetch()} refreshing={agenda.isRefetching && !agenda.isPlaceholderData && !agenda.isPending}
+      action={<Button title="Nouveau" icon={Plus} compact onPress={() => router.push({ pathname: '/manage/new-booking' })} />}>
+      <Segmented label="Affichage" value={view} onChange={setView} options={[{ value: 'day', label: 'Jour' }, { value: 'month', label: 'Mois' }]} />
       <View style={{ marginVertical: space.md }}>
         <MonthHead month={day} title={view === 'day' ? formatDay(day, { weekday: 'long', day: 'numeric', month: 'long' }) : undefined}
           onMove={(n) => setDay(view === 'day' ? addDays(day, n * 7) : addMonths(day, n))} />
-        {day !== today(tz) && <Button title="Back to today" kind="plain" compact onPress={() => setDay(today(tz))} />}
+        {day !== today(tz) && <Button title="Revenir à aujourd’hui" kind="plain" compact onPress={() => setDay(today(tz))} />}
       </View>
 
       {view === 'month' ? (
@@ -67,7 +68,7 @@ export default function Calendar() {
         <View style={s.week}>
           {week.map((d) => (
             <Press key={d} onPress={() => setDay(d)} aria-selected={d === day} accessibilityState={{ selected: d === day }} style={[s.weekday, d === day && { backgroundColor: color.gold }]}
-              accessibilityLabel={`${formatDay(d, { weekday: 'long', day: 'numeric', month: 'long' })}, ${counts[d] ?? 0} bookings`}>
+              accessibilityLabel={`${formatDay(d, { weekday: 'long', day: 'numeric', month: 'long' })}, ${counts[d] ?? 0} rendez-vous`}>
               <T v="small" c={d === day ? 'onGold' : 'muted'} maxFontSizeMultiplier={1.1}>{formatDay(d, { weekday: 'short' })}</T>
               <T v="heading" c={d === day ? 'onGold' : 'white'} maxFontSizeMultiplier={1.1}>{Number(d.slice(8))}</T>
               <View style={[s.mark, { backgroundColor: counts[d] ? (d === day ? color.onGold : color.gold) : 'transparent' }]} />
@@ -79,8 +80,8 @@ export default function Calendar() {
       {view === 'day' && (
         <Load query={agenda}>
           {() => !team.length ? (
-            isAdmin ? <Empty title="No barbers yet" body="Add your team to start taking bookings." action="Add a barber" onAction={() => router.push('/manage/team/new')} />
-              : <Empty title="No chair linked" body="Ask an admin to link your account to your barber profile." />
+            isAdmin ? <Empty title="Aucun barbier pour l’instant" body="Ajoutez votre équipe pour commencer à prendre des rendez-vous." action="Ajouter un barbier" onAction={() => router.push('/manage/team/new')} />
+              : <Empty title="Aucun fauteuil associé" body="Demandez au gérant d’associer votre compte à votre fiche barbier." />
           ) : (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
               <View>
@@ -99,7 +100,7 @@ export default function Calendar() {
                       {off.filter((o) => o.barber_id === b.id && dayOf(o.starts_at, tz) <= day && dayOf(o.ends_at, tz) >= day).map((o) => {
                         const from = Math.max(open, dayOf(o.starts_at, tz) < day ? 0 : minutes(o.starts_at));
                         const to = Math.min(close, dayOf(o.ends_at, tz) > day ? 1440 : minutes(o.ends_at));
-                        return to > from && <View key={o.id} style={[s.away, { top: y(from), height: y(to) - y(from), padding: 8 }]}><T v="small" c="muted">{o.reason || 'Time off'}</T></View>;
+                        return to > from && <View key={o.id} style={[s.away, { top: y(from), height: y(to) - y(from), padding: 8 }]}><T v="small" c="muted">{o.reason || 'Absence'}</T></View>;
                       })}
                       {rows.filter((a) => a.barber_id === b.id).map((a) => <Block key={a.id} a={a} tz={tz} top={y(minutes(a.starts_at))} height={(length(a) / 60) * HOUR} />)}
                     </View>
@@ -134,10 +135,10 @@ function Block({ a, tz, top, height }: { a: AgendaItem; tz: string; top: number;
   const faded = a.status === 'no_show';
   return (
     <Press onPress={() => router.push(`/manage/booking/${a.id}`)}
-      accessibilityLabel={`${timeOf(a.starts_at, tz)}, ${whoIs(a)}, ${a.service_name}, ${a.status.replace('_', '-')}`}
+      accessibilityLabel={`${timeOf(a.starts_at, tz)}, ${whoIs(a)}, ${a.service_name}, ${STATUSES[a.status].toLowerCase()}`}
       style={[s.block, { top: top + 1, height: height - 3, zIndex: faded ? 0 : 1 }, kids && { backgroundColor: '#1B2E42', borderColor: color.kids }, a.status === 'completed' && { borderColor: color.sage }, faded && { opacity: 0.5, borderColor: color.burgundyText }]}>
       <T v="label" numberOfLines={1} maxFontSizeMultiplier={1.1}>{whoIs(a)}</T>
-      {height > 40 && <T v="small" c="muted" numberOfLines={1} maxFontSizeMultiplier={1.1}>{a.status === 'completed' ? 'Done. ' : faded ? 'No-show. ' : ''}{a.service_name}</T>}
+      {height > 40 && <T v="small" c="muted" numberOfLines={1} maxFontSizeMultiplier={1.1}>{a.status === 'completed' ? 'Terminé. ' : faded ? 'Absent. ' : ''}{a.service_name}</T>}
     </Press>
   );
 }

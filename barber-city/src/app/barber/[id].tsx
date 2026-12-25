@@ -19,7 +19,7 @@ export default function BarberProfile() {
       <Load query={barbers}>
         {(list) => {
           const b = list.find((x) => x.id === id && x.active);
-          if (!b) return <Empty title="Not at the shop any more" body="This barber isn’t taking bookings." action="See services" onAction={() => router.replace('/services')} />;
+          if (!b) return <Empty title="Ne travaille plus au salon" body="Ce barbier ne prend pas de rendez-vous." action="Voir les prestations" onAction={() => router.replace('/services')} />;
           const menu = services.data?.filter((v) => v.active && b.serviceIds.includes(v.id)) ?? [];
           const days = WEEK_ORDER.filter((d) => b.hours.some((h) => h.weekday === d)).map((d) => WEEKDAYS[d].slice(0, 3)).join(', ');
           return (
@@ -29,9 +29,9 @@ export default function BarberProfile() {
                 <T v="hero" center style={{ marginTop: space.lg }}>{b.name}</T>
                 <T c="gold" center>{b.title}</T>
                 {b.bio ? <T c="muted" center style={{ maxWidth: 420, marginTop: space.sm }}>{b.bio}</T> : null}
-                {days ? <T v="label" c="muted" center>Works {days}</T> : null}
+                {days ? <T v="label" c="muted" center>Jours : {days}</T> : null}
               </View>
-              <Section title={`Book with ${b.name.split(' ')[0]}`}>
+              <Section title={`Réserver avec ${b.name.split(' ')[0]}`}>
                 {menu.map((v) => <ServiceLine key={v.id} service={v} onPress={() => router.push({ pathname: '/book/time', params: { service: v.id, barber: b.id } })} />)}
               </Section>
             </>

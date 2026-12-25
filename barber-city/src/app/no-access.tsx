@@ -29,19 +29,19 @@ export default function NoAccess() {
     await client.refetchQueries({ queryKey: ['profile', userId] });
     setBusy(false);
     // Once access is given this screen has already moved on, and the message goes unseen.
-    if (client.getQueryData<{ role: string }>(['profile', userId])?.role === 'customer') toast('No access yet.');
+    if (client.getQueryData<{ role: string }>(['profile', userId])?.role === 'customer') toast('Pas encore d’accès.');
   };
   return (
     <Screen>
       <View style={{ marginTop: space.xxl, gap: space.md }}>
         <Logo size={112} />
-        <T v="hero">Waiting for access</T>
-        <T c="muted">This app is for the Barber City team. Ask the owner to open Customers, find your name and give you a role.</T>
-        <T c="muted">You’re signed in as {session.user.email}.</T>
-        <Button title="Check again" onPress={() => void check()} busy={busy} style={{ marginTop: space.md }} />
+        <T v="hero">En attente d’accès</T>
+        <T c="muted">Cette application est réservée à l’équipe Barber City. Demandez au gérant d’ouvrir Clients, de trouver votre nom et de vous donner un rôle.</T>
+        <T c="muted">Vous êtes connecté avec {session.user.email}.</T>
+        <Button title="Vérifier à nouveau" onPress={() => void check()} busy={busy} style={{ marginTop: space.md }} />
       </View>
-      <Section title="Account">
-        <Row icon={LogOut} title="Sign out" onPress={() => void signOut().then(() => router.replace('/sign-in'))} />
+      <Section title="Compte">
+        <Row icon={LogOut} title="Se déconnecter" onPress={() => void signOut().then(() => router.replace('/sign-in'))} />
         <DeleteAccountRow />
       </Section>
     </Screen>

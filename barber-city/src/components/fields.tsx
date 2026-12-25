@@ -36,7 +36,7 @@ export function Input({ label, hint, error, secureTextEntry, multiline, style, .
           style={[s.input, multiline && { minHeight: 96, paddingTop: 14, textAlignVertical: 'top' }, style]}
         />
         {secureTextEntry && (
-          <Press onPress={() => setHidden(!hidden)} accessibilityLabel={hidden ? 'Show password' : 'Hide password'} style={s.eye}><Icon size={20} color={color.muted} /></Press>
+          <Press onPress={() => setHidden(!hidden)} accessibilityLabel={hidden ? 'Afficher le mot de passe' : 'Masquer le mot de passe'} style={s.eye}><Icon size={20} color={color.muted} /></Press>
         )}
       </View>
     </FieldFrame>
@@ -61,7 +61,7 @@ function PickerBox({ text, placeholder, onPress, label }: { text?: string; place
   );
 }
 
-export function Select<V extends string | number>({ label, title, value, options, onChange, placeholder = 'Choose', hint, error, bare }: {
+export function Select<V extends string | number>({ label, title, value, options, onChange, placeholder = 'Choisir', hint, error, bare }: {
   label: string; title?: string; value: V | null | undefined; options: { value: V; label: string; sub?: string }[]; onChange: (v: V) => void;
   placeholder?: string; hint?: string; error?: string; bare?: boolean;
 }) {
@@ -90,7 +90,7 @@ const TIMES = Array.from({ length: 96 }, (_, i) => ({ value: fromMinutes(i * 15)
 export const TimeSelect = ({ label, value, onChange, bare = true }: { label: string; value: string; onChange: (v: string) => void; bare?: boolean }) =>
   <Select label={label} value={value.slice(0, 5)} options={TIMES} onChange={onChange} bare={bare} />;
 
-export function DateSelect({ label, value, onChange, min, clearable, placeholder = 'Choose a date', error }: {
+export function DateSelect({ label, value, onChange, min, clearable, placeholder = 'Choisir une date', error }: {
   label: string; value: string | null; onChange: (v: string | null) => void; min?: string; clearable?: string; placeholder?: string; error?: string;
 }) {
   const [open, setOpen] = useState(false);

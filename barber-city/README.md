@@ -7,7 +7,7 @@ Two apps for a barbershop, men's and children's cuts, Android and iOS, from one 
 | **Barber City** | Customers | `com.barbercity.app` | default |
 | **Barber City Manager** | The owner and the barbers | `com.barbercity.manager` | `EXPO_PUBLIC_APP=shop` |
 
-`src/app/_layout.tsx` decides which screens each app has. An account works in both. Prices are in euros (`shop_settings.currency`).
+`src/app/_layout.tsx` decides which screens each app has. Both speak French, and so do the messages the database writes. Prices are in euros (`shop_settings.currency`).
 
 Expo SDK 58, React Native, TypeScript, Supabase.
 

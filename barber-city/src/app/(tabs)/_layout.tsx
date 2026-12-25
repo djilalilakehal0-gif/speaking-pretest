@@ -5,10 +5,10 @@ import { TabBar } from '@/components/TabBar';
 import { color } from '@/theme';
 
 const ITEMS = {
-  home: { title: 'Home', icon: House },
-  services: { title: 'Services', icon: Scissors },
-  bookings: { title: 'Bookings', icon: CalendarDays },
-  profile: { title: 'Profile', icon: UserRound },
+  home: { title: 'Accueil', icon: House },
+  services: { title: 'Prestations', icon: Scissors },
+  bookings: { title: 'Rendez-vous', icon: CalendarDays },
+  profile: { title: 'Profil', icon: UserRound },
 };
 
 export default function CustomerTabs() {

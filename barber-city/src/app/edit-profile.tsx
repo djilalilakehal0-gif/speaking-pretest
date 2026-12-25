@@ -19,13 +19,13 @@ export default function EditProfile() {
   const toast = useToast();
   const { control, handleSubmit } = useForm({ resolver: zodResolver(schema), values: { full_name: profile?.full_name ?? '', phone: profile?.phone ?? '' } });
   const submit = handleSubmit((v) => save.mutate(v, {
-    onSuccess: () => { toast('Details saved.'); goBack('/profile'); },
+    onSuccess: () => { toast('Coordonnées enregistrées.'); goBack('/profile'); },
     onError: (e) => toast(errorText(e)),
   }));
   return (
-    <Screen back title="Your details" footer={<Button title="Save details" onPress={() => void submit()} busy={save.isPending} />}>
-      <FormInput control={control} name="full_name" label="Full name" autoComplete="name" autoCapitalize="words" />
-      <FormInput control={control} name="phone" label="Phone" keyboardType="phone-pad" autoComplete="tel" />
+    <Screen back title="Vos coordonnées" footer={<Button title="Enregistrer" onPress={() => void submit()} busy={save.isPending} />}>
+      <FormInput control={control} name="full_name" label="Nom complet" autoComplete="name" autoCapitalize="words" />
+      <FormInput control={control} name="phone" label="Téléphone" keyboardType="phone-pad" autoComplete="tel" />
     </Screen>
   );
 }
