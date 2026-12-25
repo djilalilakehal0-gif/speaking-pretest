@@ -1,8 +1,7 @@
 name: Build Barber City Android APK
 
 # Tests Barber City (barber-city/, Expo) and builds it for Android.
-# On main it publishes BarberCity.apk to GitHub Releases (tag barber-city-1.N) once the
-# repository variables BARBER_CITY_SUPABASE_URL and BARBER_CITY_SUPABASE_ANON_KEY exist.
+# On main it publishes BarberCity.apk to GitHub Releases (tag barber-city-1.N).
 
 on:
   push:
@@ -61,11 +60,13 @@ jobs:
     permissions:
       contents: write   # needed to publish the APK to GitHub Releases
     env:
-      EXPO_PUBLIC_SUPABASE_URL: ${{ vars.BARBER_CITY_SUPABASE_URL }}
-      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.BARBER_CITY_SUPABASE_ANON_KEY }}
+      # The live backend. Both values are public: they ship inside every copy of the app, and
+      # row-level security decides what they can reach. Repository variables override them.
+      EXPO_PUBLIC_SUPABASE_URL: ${{ vars.BARBER_CITY_SUPABASE_URL || 'https://nngtamfvsvbdqpaghzhh.supabase.co' }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.BARBER_CITY_SUPABASE_ANON_KEY || 'sb_publishable_4OdhStmgqZRJMnjt-o1qOA__xaloj4V' }}
       EAS_PROJECT_ID: ${{ vars.BARBER_CITY_EAS_PROJECT_ID }}
       ANDROID_VERSION_CODE: ${{ github.run_number }}
-      RELEASE: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.BARBER_CITY_SUPABASE_URL != '' && vars.BARBER_CITY_SUPABASE_ANON_KEY != '' }}
+      RELEASE: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -86,7 +87,7 @@ jobs:
         working-directory: barber-city/android
         run: |
           ./gradlew assembleDebug -PreactNativeArchitectures=arm64-v8a
-          echo "::notice::Unsigned test build only. Releases start on main once the Supabase variables are set."
+          echo "::notice::Unsigned test build only. Releases are published from main."
 
       - name: Prepare signing key
         if: env.RELEASE == 'true'
