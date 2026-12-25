@@ -1,0 +1,131 @@
+name: Build Barber City Android APK
+
+# Tests Barber City (barber-city/, Expo) and builds it for Android.
+# On main it publishes BarberCity.apk to GitHub Releases (tag barber-city-1.N) once the
+# repository variables BARBER_CITY_SUPABASE_URL and BARBER_CITY_SUPABASE_ANON_KEY exist.
+
+on:
+  push:
+    branches: [main]
+    paths: ['barber-city/**', '.github/workflows/build-barber-city-apk.yml']
+  pull_request:       # tests and an unsigned build; nothing is published
+    paths: ['barber-city/**', '.github/workflows/build-barber-city-apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: barber-city
+
+env:
+  EXPO_NO_TELEMETRY: 1
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: barber-city/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - name: Start the local backend
+        run: npx supabase start -x studio,logflare,vector,imgproxy,supavisor,postgres-meta
+      - name: Booking rules and permissions
+        run: npm run test:db
+      - name: Build the app for the browser
+        run: |
+          npx supabase status -o json > /tmp/supabase.json
+          export EXPO_PUBLIC_SUPABASE_URL=$(jq -r .API_URL /tmp/supabase.json)
+          export EXPO_PUBLIC_SUPABASE_ANON_KEY=$(jq -r .ANON_KEY /tmp/supabase.json)
+          npm run build:web
+      - run: npx playwright install --with-deps chromium
+      - name: The app from end to end
+        run: |
+          npm run db:reset
+          npm run db:demo
+          npm run test:e2e
+
+  android:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write   # needed to publish the APK to GitHub Releases
+    env:
+      EXPO_PUBLIC_SUPABASE_URL: ${{ vars.BARBER_CITY_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.BARBER_CITY_SUPABASE_ANON_KEY }}
+      EAS_PROJECT_ID: ${{ vars.BARBER_CITY_EAS_PROJECT_ID }}
+      ANDROID_VERSION_CODE: ${{ github.run_number }}
+      RELEASE: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.BARBER_CITY_SUPABASE_URL != '' && vars.BARBER_CITY_SUPABASE_ANON_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: barber-city/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - name: Create the Android project
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Test build
+        if: env.RELEASE != 'true'
+        working-directory: barber-city/android
+        run: |
+          ./gradlew assembleDebug -PreactNativeArchitectures=arm64-v8a
+          echo "::notice::Unsigned test build only. Releases start on main once the Supabase variables are set."
+
+      - name: Prepare signing key
+        if: env.RELEASE == 'true'
+        working-directory: .
+        env:
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          # Same signing key as the other apps in this repository
+          if [ -f KEYSTORE_BASE64.txt ]; then
+            tr -d ' \r\n' < KEYSTORE_BASE64.txt | base64 -d > release.keystore
+          elif [ -n "$KS_B64" ]; then
+            printf '%s' "$KS_B64" | tr -d ' \r\n' | base64 -d > release.keystore
+          else
+            echo "::error::Signing key missing. Add the KEYSTORE_BASE64 secret."; exit 1
+          fi
+          keytool -list -keystore release.keystore -storepass "$KS_PASS" > /dev/null 2>&1 || { echo "::error::KEYSTORE_PASSWORD is missing or wrong."; exit 1; }
+          cp release.keystore barber-city/android/app/release.keystore
+
+      - name: Build signed release APK
+        if: env.RELEASE == 'true'
+        working-directory: barber-city/android
+        env:
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          ./gradlew assembleRelease \
+            -Pandroid.injected.signing.store.file=$PWD/app/release.keystore \
+            -Pandroid.injected.signing.store.password="$KS_PASS" \
+            -Pandroid.injected.signing.key.alias=speakingpretest \
+            -Pandroid.injected.signing.key.password="$KS_PASS"
+          cp app/build/outputs/apk/release/app-release.apk ../BarberCity.apk
+
+      - name: Publish to GitHub Releases
+        if: env.RELEASE == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: barber-city-1.${{ github.run_number }}
+          name: Barber City 1.${{ github.run_number }}
+          make_latest: false   # the Speaking Pre-Test APK stays the "latest" download
+          files: barber-city/BarberCity.apk
+          body: |
+            Barber City for Android: download BarberCity.apk on an Android phone and tap Install.
